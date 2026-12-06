@@ -113,7 +113,7 @@ polinomial: el voraz por ganancia marginal es óptimo &
 Ibaraki y Katoh (1988) \\
 \addlinespace
 Elegir $k$ elementos para maximizar una función monótona y submodular &
-NP-difícil; el voraz garantiza $\ge(1-1/e)\approx63{,}2\,\%$ del óptimo &
+NP-difícil; el voraz garantiza $\ge(1-1/e)\approx63{,}2$\,\% del óptimo &
 Nemhauser, Wolsey y Fisher (1978) \\
 \addlinespace
 ¿Se puede mejorar esa garantía? &
@@ -412,7 +412,8 @@ de 300\,000, y \texttt{-{}-sin-exacto} la omite siempre.
 src/red.py            solución base (un solo módulo, sin dependencias)
 tests/test\_red.py     pruebas automáticas
 data/N15.json         caso de la docente
-resultados/           resultado.json y traza.txt por caso
+data/results/         <caso>.json (última ejecución de cada caso)
+data/trace/           <caso>\_<fecha>.txt (una por ejecución)
 doc/                  informe (.pdf y .tex) y este manual
 \end{alltt}
 
@@ -481,7 +482,7 @@ validación de esquema más fina.
 
 \subsection{Salida}
 
-\texttt{resultados/<caso>\_resultado.json}:
+\texttt{<salida>/results/<caso>.json} (por defecto \texttt{data/results/}):
 
 \begin{table}[htbp]
 \centering
@@ -509,7 +510,7 @@ Unidades por nodo y utilidad $\sum_i u_i(x_i)$ \\
 \texttt{rondas[].traza\_reparto} &
 Por unidad: nodo que la recibe y su ganancia marginal \\
 \addlinespace
-\texttt{rondas[].presupuesto\_restante\_por\_nodo} &
+\path{rondas[].presupuesto_restante_por_nodo} &
 $P_i$ menos lo gastado hasta esa ronda \\
 \addlinespace
 \texttt{rondas[].exacto} &
@@ -522,33 +523,42 @@ Cada restricción con OK/FALLA \\
 \caption{Campos del archivo de resultados.}
 \end{table}
 
-\texttt{resultados/<caso>\_traza.txt} contiene lo mismo en texto legible.
+\path{<salida>/trace/<caso>_AAAA-MM-DD-hh-mm-ss.txt} contiene lo mismo en
+texto legible. La fecha es la hora UTC de la ejecución: el JSON se sobrescribe
+cada vez, pero las trazas se acumulan. La evidencia entregada es
+\path{data/results/N15.json}, y su traza es
+\path{data/trace/N15_2026-11-05-10-00-00.txt}. Ambas registran 0,001095~s.
 
 %=====================================================================
 \section{Pasos de ejecución}
 %=====================================================================
 
-Requisitos: Python 3.8 o superior (probado en 3.14). No hay que instalar nada
+Requisitos: Python 3.8 o superior (probado en 3.8 y 3.14). No hay que instalar nada
 (\texttt{requirements.txt} no tiene dependencias).
 
 \begin{lstlisting}
-git clone <repositorio> && cd federated-learning-optimization
+git clone https://github.com/altamayo02/federated-learning-optimization.git
+cd federated-learning-optimization
 python3 src/red.py data/N15.json      # un caso
 python3 src/red.py caso1.json caso2.json -o salida   # varios casos, otra carpeta
-python3 src/red.py caso.json --sin-exacto            # sin fuerza bruta (instancias grandes)
+python3 src/red.py caso.json --sin-exacto            # sin fuerza bruta
 python3 tests/test_red.py                            # pruebas
 \end{lstlisting}
 
-Cada ejecución imprime la traza y escribe los dos archivos por caso en la
-carpeta de salida (por defecto \texttt{resultados/}). El resultado no depende
-del directorio desde el que se lance, y dos ejecuciones producen trazas
-idénticas.
+Cada ejecución imprime la traza y escribe los dos archivos por caso en
+\texttt{results/} y \texttt{trace/} dentro de la carpeta de salida (por
+defecto \texttt{data/} del repositorio). El programa crea esas subcarpetas si
+no existen. La carpeta por defecto se resuelve a partir de la ubicación de
+\texttt{red.py}, así que el resultado no depende del directorio desde el que se
+lance. Dos ejecuciones dan la misma selección, el mismo reparto y la misma
+utilidad; solo cambian el tiempo medido y, en otra máquina, el último dígito de
+algunos decimales.
 
 %=====================================================================
 \section{Ejemplo trabajado con el caso de la docente}
 %=====================================================================
 
-Datos de la ronda 1 (los valores salen de \texttt{resultados/}).
+Datos de la ronda 1 (los valores salen de \texttt{data/results/N15.json}).
 
 \paragraph{Selección.}
 
@@ -618,8 +628,9 @@ nodos elegidos quedan con 0 de presupuesto.
   \item \textbf{Comparación con el óptimo exacto:} razón voraz/óptimo
   $=1{,}0$ en las tres rondas. Con costos esto es una observación sobre esta
   instancia, no una garantía.
-  \item \textbf{Reproducibilidad:} ejecutamos desde otro directorio y con otra
-  carpeta de salida, y la traza fue la misma.
+  \item \textbf{Reproducibilidad:} ejecutamos desde otro directorio, con una
+  carpeta de salida nueva y con Python 3.8 y 3.14. En todos los casos se
+  obtuvo la misma selección, el mismo reparto y la utilidad 699,477.
 \end{enumerate}
 
 \newpage

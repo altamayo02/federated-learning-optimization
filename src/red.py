@@ -1,6 +1,6 @@
 """Solución base: Proyecto Red (G2): selección de participantes + reparto de presupuesto.
 
-Modelo (ver doc/Manual_tecnico.md, sección "Decisiones de modelado"):
+Modelo (ver doc/Manual Técnico.pdf, sección "Decisiones de modelado"):
 	* u_i(x)  = a_i * ln(1 + x)            (creciente, cóncava, u_i(0)=0)
 	* f(S)    = sum_j a_j * (1 - prod_{i in S} (1 - w_ij)),  con w_jj = 1
 							(cobertura probabilística ponderada: monótona y submodular)
@@ -15,7 +15,7 @@ import json
 import math
 import os
 import time
-from datetime import datetime, UTC
+from datetime import datetime, timezone
 
 
 # ----------------------------------------------------------------- modelo
@@ -198,20 +198,25 @@ def texto(nombre, rondas, util, seg):
 		return "\n".join(L) + "\n"
 
 
+DATA = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "data")
+
+
 def main():
 		ap = argparse.ArgumentParser(description="Solución base G2 · Red")
 		ap.add_argument("entrada", nargs="+", help="archivo(s) JSON de casos")
-		ap.add_argument("-o", "--salida", default="data")
+		ap.add_argument("-o", "--salida", default=DATA,
+										help="carpeta de salida; se crean results/ y trace/ dentro (por defecto data/ del repositorio)")
 		ap.add_argument("--sin-exacto", action="store_true", help="omite la fuerza bruta de verificación")
 		a = ap.parse_args()
-		os.makedirs(a.salida, exist_ok=True)
+		for sub in ("results", "trace"):
+				os.makedirs(os.path.join(a.salida, sub), exist_ok=True)
 		for ruta in a.entrada:
 				nombre = os.path.splitext(os.path.basename(ruta))[0]
 				with open(ruta, encoding="utf-8") as fh:
 						inst = Instancia(json.load(fh))
 				rondas, util, seg = resolver(inst, verificar_exacto=not a.sin_exacto)
 				with open(
-					a.salida + "/results/" + f"{nombre}.json",
+					os.path.join(a.salida, "results", f"{nombre}.json"),
 					"w",
 					encoding="utf-8"
 				) as fh:
@@ -222,9 +227,9 @@ def main():
 							"rondas": rondas
 						}, fh, indent=2, ensure_ascii=False)
 				txt = texto(nombre, rondas, util, seg)
-				tstamp = datetime.now(UTC).strftime("%Y-%m-%d-%H-%M-%S")
+				tstamp = datetime.now(timezone.utc).strftime("%Y-%m-%d-%H-%M-%S")
 				with open(
-					a.salida + "/trace/" + f"{nombre}_{tstamp}.txt",
+					os.path.join(a.salida, "trace", f"{nombre}_{tstamp}.txt"),
 					"w",
 					encoding="utf-8"
 				) as fh:
