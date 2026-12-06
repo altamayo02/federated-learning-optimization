@@ -1,0 +1,6 @@
+{
+  "descripcion": "Control de la guía, variante 3 (competencia): dos nodos, gamma = 1, B = 2, uA = (0, 6, 7), uB = (0, 5, 9). Esperado: voraz (2, 0) con U = 7; óptimo (0, 2) con U = 9; la heurística debe llegar a 9.",
+  "parametros": {"presupuesto_ruido_por_ronda_B": 2, "gamma": 1, "modelo_interaccion": "competencia"},
+  "grafo": [{"u": "A", "v": "B", "peso_influencia": 1.0}],
+  "nodos": [{"id": "A", "utilidad": [0, 6, 7]}, {"id": "B", "utilidad": [0, 5, 9]}]
+}

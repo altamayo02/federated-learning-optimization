@@ -22,4 +22,14 @@ Por cada caso escribe, dentro de la carpeta de salida (por defecto `data/`):
 
 La evidencia entregada del caso N15 es `data/results/N15.json` y su traza `data/trace/N15_2026-11-05-10-00-00.txt` (mismo tiempo, 0,001095 s).
 
+### Segunda entrega (en construcción)
+
+```bash
+python3 src/grafo.py data/control/v3_competencia.json   # control V3: voraz (2,0) U=7; heurística y óptimo (0,2) U=9
+python3 src/grafo.py data/control/v3_aditivo.json       # mismo caso, modelo aditivo: el voraz es óptimo
+python3 src/generador.py --n 15 30 60 120 240 --semilla 2026   # instancias sintéticas en data/sinteticas/
+python3 tests/test_grafo.py                             # pruebas de la variante 3 y del generador
+```
+`grafo.py` escribe en `data/results` y `data/trace`, igual que `red.py`. El generador produce el mismo formato que `data/N15.json`; con la misma semilla el archivo es idéntico.
+
 Documentación: `doc/Manual Técnico.pdf` (algoritmo, formatos y limitaciones; fuente en `doc/Manual Técnico.tex`) y `doc/Formalización.pdf` (informe: formalización y prueba de NP-dureza; fuente en `doc/Formalización.tex`, compilar con pdfLaTeX).

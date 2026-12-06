@@ -1,0 +1,6 @@
+{
+  "descripcion": "Mismos datos del control de competencia con el modelo aditivo. Esperado: el voraz coincide con el óptimo exacto.",
+  "parametros": {"presupuesto_ruido_por_ronda_B": 2, "gamma": 1, "modelo_interaccion": "aditivo"},
+  "grafo": [{"u": "A", "v": "B", "peso_influencia": 1.0}],
+  "nodos": [{"id": "A", "utilidad": [0, 6, 7]}, {"id": "B", "utilidad": [0, 5, 9]}]
+}
