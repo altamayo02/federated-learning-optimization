@@ -29,7 +29,11 @@ python3 src/grafo.py data/control/v3_competencia.json   # control V3: voraz (2,0
 python3 src/grafo.py data/control/v3_aditivo.json       # mismo caso, modelo aditivo: el voraz es óptimo
 python3 src/generador.py --n 15 30 60 120 240 --semilla 2026   # instancias sintéticas en data/sinteticas/
 python3 tests/test_grafo.py                             # pruebas de la variante 3 y del generador
+python3 src/medir.py                                    # todas las piezas, 5 tamaños, semilla 2026 (unos 3 min)
+python3 src/medir.py v3_voraz --n 15 30 60 120 240      # una pieza con tamaños propios
+python3 tests/test_medir.py
 ```
+`medir.py` escribe en `data/mediciones/` un CSV y una gráfica SVG log-log por pieza (tiempo medido contra c·T(n)) y `resumen.csv` con la pendiente medida y la que predice T(n). Piezas: `base_seleccion`, `base_reparto`, `v3_voraz`, `v3_heuristica`.
 `grafo.py` escribe en `data/results` y `data/trace`, igual que `red.py`. El generador produce el mismo formato que `data/N15.json`; con la misma semilla el archivo es idéntico.
 
 Documentación: `doc/Manual Técnico.pdf` (algoritmo, formatos y limitaciones; fuente en `doc/Manual Técnico.tex`) y `doc/Formalización.pdf` (informe: formalización y prueba de NP-dureza; fuente en `doc/Formalización.tex`, compilar con pdfLaTeX).
