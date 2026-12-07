@@ -925,7 +925,14 @@ rangos imitan el caso N15: $a_i\in[7{,}5;\,12{,}5]$ con un decimal,
 $c_i\in\{2,\dots,7\}$, $P_i=6T$, $w_{ij}\in\{0{,}20;\,0{,}25;\dots;\,0{,}80\}$,
 $k=\max(1,\lfloor N/3\rfloor)$, $B=2N$ y $C=\operatorname{round}(4{,}8\,k)$. Cada
 arista existe con probabilidad igual a la densidad ($1$ por defecto, $0{,}3$ en
-la Variante~3).
+la Variante~3, con $\gamma=0{,}2$ y el modelo de competencia).
+
+Las diez instancias medidas están en \path{data/sinteticas/}:
+\path{G_N<N>_s2026.json} para $N\in\{20,40,80,160,320\}$ y
+\path{G_N<N>_s2026_competencia.json} para $N\in\{15,30,60,120,240\}$.
+\path{src/medir.py} no las lee del disco: las genera en memoria con la misma
+función y la misma semilla, y son idénticas byte a byte a las versionadas.
+Los dos comandos que las reproducen están en el README.
 
 \path{src/medir.py} mide cada pieza en cinco tamaños: $N\in\{20,40,80,160,320\}$
 para la solución base y las Variantes~1 y~2, y $N\in\{15,30,60,120,240\}$ para
