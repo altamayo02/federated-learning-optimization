@@ -565,7 +565,7 @@ tests/test\_grafo.py   pruebas de la variante 3 y del generador
 tests/test\_medir.py   prueba de la medición
 data/N15.json         caso de la docente
 data/control/         casos de control de las variantes 1 y 3
-data/sinteticas/      salida por defecto de generador.py (se crea al usarlo)
+data/sinteticas/      instancias usadas en las mediciones (semilla 2026)
 data/results/         <caso>.json (última ejecución de cada caso)
 data/trace/           <caso>\_<fecha>.txt (una por ejecución)
 data/mediciones/      <pieza>.csv, <pieza>.svg y resumen.csv
@@ -875,7 +875,11 @@ Nombre del archivo: \path{<salida>/G_N<N>_s<semilla>.json}, con
 \texttt{\_<modelo>} al final si se pasa \texttt{-{}-modelo}; por ejemplo
 \path{G_N8_s2026_competencia.json}. La salida por defecto es
 \path{data/sinteticas/}. \texttt{medir.py} no lee estos archivos: genera las
-instancias en memoria con la misma función.
+instancias en memoria con la misma función. El repositorio incluye las 10 que
+usa la medición, producidas con
+\texttt{-{}-n 20 40 80 160 320 -{}-semilla 2026} (base, V1 y V2) y con
+\texttt{-{}-n 15 30 60 120 240 -{}-semilla 2026 -{}-densidad 0.3 -{}-gamma 0.2
+-{}-modelo competencia} (V3); son idénticas a las que genera \texttt{medir.py}.
 
 \subsection{Salida de la variante 1 (sufijo \texorpdfstring{\texttt{\_v1}}{\_v1})}
 

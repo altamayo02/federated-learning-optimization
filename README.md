@@ -30,7 +30,8 @@ python3 src/costos.py data/N15.json                     # V1 con el caso de la d
 python3 src/fallas.py data/N15.json                     # V2: uniforme vs concentrada, q en {0; 0,1; 0,2; 0,3; 0,5; 0,8; 1}, 200 repeticiones, semilla 2026
 python3 src/grafo.py data/control/v3_competencia.json   # control V3: voraz (2,0) U=7; heurística y óptimo (0,2) U=9 (escribe v3_competencia_v3)
 python3 src/grafo.py data/control/v3_aditivo.json       # mismo caso, modelo aditivo: el voraz es óptimo (escribe v3_aditivo_v3)
-python3 src/generador.py --n 15 30 60 120 240 --semilla 2026   # instancias sintéticas en data/sinteticas/G_N<N>_s<semilla>.json
+python3 src/generador.py --n 20 40 80 160 320 --semilla 2026   # instancias de base, V1 y V2 en data/sinteticas/G_N<N>_s2026.json
+python3 src/generador.py --n 15 30 60 120 240 --semilla 2026 --densidad 0.3 --gamma 0.2 --modelo competencia   # instancias de V3
 python3 tests/test_grafo.py                             # pruebas de la variante 3 y del generador
 python3 tests/test_costos.py                            # pruebas de la variante 1
 python3 tests/test_fallas.py                            # pruebas de la variante 2
@@ -43,6 +44,6 @@ python3 tests/test_medir.py
 
 Opciones de `fallas.py`: `--q` (lista de probabilidades en [0, 1]), `--presupuesto-total` (B de las T rondas; por defecto T · `presupuesto_ruido_por_ronda_B`), `--repeticiones` (por defecto 200) y `--semilla` (por defecto 2026). La traza de ejemplo usa q = 0,3 si está en la lista y, si no, el primer q.
 
-Opciones del generador: `--n` (tamaños), `--semilla` (2026), `--densidad` (probabilidad de cada arista, 1,0), `--rondas` (3), `--gamma` y `--modelo` (campos de la variante 3; con `--modelo` el archivo termina en `_<modelo>.json`) y `-o` (carpeta, por defecto `data/sinteticas`). Produce el mismo formato que `data/N15.json`; con la misma semilla y los mismos argumentos el archivo es idéntico.
+Opciones del generador: `--n` (tamaños), `--semilla` (2026), `--densidad` (probabilidad de cada arista, 1,0), `--rondas` (3), `--gamma` y `--modelo` (campos de la variante 3; con `--modelo` el archivo termina en `_<modelo>.json`) y `-o` (carpeta, por defecto `data/sinteticas`). Produce el mismo formato que `data/N15.json`; con la misma semilla y los mismos argumentos el archivo es idéntico. Las 10 instancias de `data/sinteticas/` salen de los dos comandos anteriores y son las mismas que `medir.py` genera en memoria para cada pieza.
 
 Documentación: `doc/Manual Técnico.pdf` (algoritmo, formatos y limitaciones; fuente en `doc/Manual Técnico.tex`) y `doc/Formalización.pdf` (informe: formalización y prueba de NP-dureza; fuente en `doc/Formalización.tex`, compilar con pdfLaTeX).
