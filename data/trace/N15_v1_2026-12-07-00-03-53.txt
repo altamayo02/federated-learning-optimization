@@ -1,0 +1,25 @@
+=== Caso: N15_v1 | variante 1 | N=15 | C=24 | tiempo: 0.000233 s ===
+
+-- Voraz por razón ganancia/costo --
+  paso 1: +N05  ganancia=82.6000 costo=2 razón=41.3000 costo acumulado=2
+  paso 2: +N09  ganancia=37.9502 costo=3 razón=12.6501 costo acumulado=5
+  paso 3: +N14  ganancia=14.3046 costo=3 razón=4.7682 costo acumulado=8
+  paso 4: +N11  ganancia=6.3467 costo=4 razón=1.5867 costo acumulado=12
+  paso 5: +N15  ganancia=3.9040 costo=6 razón=0.6507 costo acumulado=18
+    ya no caben: N06, N13
+  paso 6: +N01  ganancia=0.8855 costo=3 razón=0.2952 costo acumulado=21
+    ya no caben: N02, N03, N04, N07, N08, N10, N12
+Selección: N05, N09, N14, N11, N15, N01   f=145.9911   costo=21
+
+-- Mejor nodo individual --
+  N01:74.1100 N02:75.3850 N03:77.9200 N04:74.3400 N05:82.6000 N06:72.8050 N07:88.8050 N08:72.2150 N09:95.7000 N10:73.6150 N11:103.4900 N12:75.4400 N13:40.2100 N14:82.9850 N15:44.0750
+Mejor: N11   f=103.4900
+
+Resultado (voraz por razón): N05, N09, N14, N11, N15, N01   f=145.9911   costo=21
+Óptimo exacto: N05, N09, N11, N12, N14, N15   f*=146.2714   razón=0.9981
+
+-- Verificación --
+  [OK] sum c_i <= C (21 <= 24)
+  [OK] nodos distintos y válidos
+  [OK] resultado = max(voraz por razón, mejor individual)
+  [OK] f(S) >= (1/2)(1-1/e) f(S*) (0.9981 >= 0.3161)

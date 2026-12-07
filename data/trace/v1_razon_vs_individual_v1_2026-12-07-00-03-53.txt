@@ -1,0 +1,19 @@
+=== Caso: v1_razon_vs_individual_v1 | variante 1 | N=2 | C=10 | tiempo: 0.000035 s ===
+
+-- Voraz por razón ganancia/costo --
+  paso 1: +A  ganancia=2.0000 costo=1 razón=2.0000 costo acumulado=1
+    ya no caben: B
+Selección: A   f=2.0000   costo=1
+
+-- Mejor nodo individual --
+  A:2.0000 B:10.0000
+Mejor: B   f=10.0000
+
+Resultado (mejor individual): B   f=10.0000   costo=10
+Óptimo exacto: B   f*=10.0000   razón=1.0000
+
+-- Verificación --
+  [OK] sum c_i <= C (10 <= 10)
+  [OK] nodos distintos y válidos
+  [OK] resultado = max(voraz por razón, mejor individual)
+  [OK] f(S) >= (1/2)(1-1/e) f(S*) (1.0000 >= 0.3161)

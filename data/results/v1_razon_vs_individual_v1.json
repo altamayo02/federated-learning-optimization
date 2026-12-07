@@ -1,0 +1,62 @@
+{
+  "caso": "v1_razon_vs_individual_v1",
+  "N": 2,
+  "C": 10,
+  "tiempo_segundos": 3.511300019454211e-05,
+  "voraz_razon": {
+    "seleccion": [
+      "A"
+    ],
+    "f": 2.0,
+    "costo": 1,
+    "traza": [
+      {
+        "paso": 1,
+        "elegido": "A",
+        "ganancia_marginal": 2.0,
+        "costo": 1,
+        "razon": 2.0,
+        "costo_acumulado": 1,
+        "candidatos_razon": {
+          "A": 2.0,
+          "B": 1.0
+        },
+        "descartados_despues": [
+          "B"
+        ]
+      }
+    ]
+  },
+  "mejor_individual": {
+    "seleccion": [
+      "B"
+    ],
+    "f": 10.0,
+    "f_por_nodo": {
+      "A": 2.0,
+      "B": 10.0
+    }
+  },
+  "resultado": {
+    "seleccion": [
+      "B"
+    ],
+    "f": 10.0,
+    "origen": "mejor individual",
+    "costo": 10
+  },
+  "cota_garantizada": 0.31606027941427883,
+  "exacto": {
+    "seleccion": [
+      "B"
+    ],
+    "f": 10.0,
+    "razon_sobre_optimo": 1.0
+  },
+  "verificacion": {
+    "sum c_i <= C (10 <= 10)": true,
+    "nodos distintos y válidos": true,
+    "resultado = max(voraz por razón, mejor individual)": true,
+    "f(S) >= (1/2)(1-1/e) f(S*) (1.0000 >= 0.3161)": true
+  }
+}

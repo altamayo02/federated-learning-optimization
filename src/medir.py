@@ -16,6 +16,7 @@ import os
 import statistics
 import time
 
+import costos
 import generador
 import grafo
 import red
@@ -64,6 +65,17 @@ def base_reparto(N, semilla):
 	return fn, inst.B * math.log2(max(2, inst.k)), {"k": inst.k, "B": inst.B}
 
 
+def v1_costos(N, semilla):
+	inst = red.Instancia(generador.generar(N, semilla))
+	pasos = len(costos.voraz_razon(inst, traza=False)[0])
+
+	def fn():
+		costos.voraz_razon(inst, traza=False)
+		costos.mejor_individual(inst)
+	# |S| pasos · N candidatos · N términos de la ganancia, más N evaluaciones de f({i}) de costo N
+	return fn, (pasos + 1) * N * N, {"C": inst.C, "pasos": pasos}
+
+
 def _v3(N, semilla, densidad=0.3, gamma=0.2):
 	return grafo.InstanciaGrafo(generador.generar(N, semilla, densidad, gamma=gamma, modelo="competencia"))
 
@@ -89,6 +101,7 @@ def v3_heuristica(N, semilla):
 PIEZAS = {
 	"base_seleccion": (base_seleccion, "pasos·N²", [20, 40, 80, 160, 320]),
 	"base_reparto": (base_reparto, "B·log k", [20, 40, 80, 160, 320]),
+	"v1_costos": (v1_costos, "(|S|+1)·N²", [20, 40, 80, 160, 320]),
 	"v3_voraz": (v3_voraz, "B·(N+2|E|)", [15, 30, 60, 120, 240]),
 	"v3_heuristica": (v3_heuristica, "B·(N+2|E|) + it·|sop|·N·Δ", [15, 30, 60, 120, 240]),
 }
@@ -167,10 +180,17 @@ def main():
 		if nombre not in PIEZAS:
 			ap.error(f"pieza desconocida: {nombre}")
 		resumenes.append(medir_pieza(nombre, a.n or PIEZAS[nombre][2], a.semilla, a.repeticiones, a.salida))
-	with open(os.path.join(a.salida, "resumen.csv"), "w", newline="", encoding="utf-8") as fh:
+	# conserva las filas de las piezas que no se midieron en esta corrida
+	ruta = os.path.join(a.salida, "resumen.csv")
+	filas = {}
+	if os.path.exists(ruta):
+		with open(ruta, newline="", encoding="utf-8") as fh:
+			filas = {f["pieza"]: f for f in csv.DictReader(fh)}
+	filas.update({r["pieza"]: r for r in resumenes})
+	with open(ruta, "w", newline="", encoding="utf-8") as fh:
 		w = csv.DictWriter(fh, fieldnames=list(resumenes[0]))
 		w.writeheader()
-		w.writerows(resumenes)
+		w.writerows(filas[p] for p in PIEZAS if p in filas)
 	print("\npieza            pendiente medida   pendiente de T(n)")
 	for r in resumenes:
 		print(f"{r['pieza']:16s} {r['pendiente_medida']:16.2f} {r['pendiente_T(n)']:18.2f}")

@@ -1,0 +1,73 @@
+{
+  "caso": "v3_aditivo",
+  "modelo": "aditivo",
+  "gamma": 1,
+  "B": 2,
+  "N": 2,
+  "aristas": 1,
+  "voraz": {
+    "reparto": {
+      "A": 1,
+      "B": 1
+    },
+    "utilidad": 13.0,
+    "tiempo_segundos": 2.996300463564694e-05,
+    "traza": [
+      {
+        "unidad": 1,
+        "elegido": "A",
+        "ganancia_marginal": 7.0,
+        "utilidad_acumulada": 7.0,
+        "candidatos": {
+          "A": 7.0,
+          "B": 6.0
+        }
+      },
+      {
+        "unidad": 2,
+        "elegido": "B",
+        "ganancia_marginal": 6.0,
+        "utilidad_acumulada": 13.0,
+        "candidatos": {
+          "A": 2.0,
+          "B": 6.0
+        }
+      }
+    ]
+  },
+  "concentrar": {
+    "reparto": {
+      "B": 2
+    },
+    "utilidad": 11.0,
+    "utilidad_por_nodo": {
+      "A": 9.0,
+      "B": 11.0
+    }
+  },
+  "heuristica": {
+    "reparto": {
+      "A": 1,
+      "B": 1
+    },
+    "utilidad": 13.0,
+    "inicio": "voraz",
+    "tiempo_segundos": 3.92179936170578e-05,
+    "busqueda_local": []
+  },
+  "exacto": {
+    "reparto": {
+      "A": 1,
+      "B": 1
+    },
+    "utilidad": 13.0
+  },
+  "verificacion": {
+    "utilidades propias crecientes y cóncavas": true,
+    "voraz: sum x_i <= B (2 <= 2)": true,
+    "heurística: sum x_i <= B (2 <= 2)": true,
+    "x_i enteros >= 0": true,
+    "heurística >= voraz": true,
+    "aditivo: voraz = óptimo": true
+  }
+}

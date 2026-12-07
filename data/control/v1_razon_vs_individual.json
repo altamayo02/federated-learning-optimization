@@ -1,0 +1,10 @@
+{
+  "descripcion": "Control de la variante 1 (ejemplo del manual técnico): C = 10, A con ganancia 2 y costo 1, B con ganancia 10 y costo 10, sin aristas, así que f({i}) = a_i. Esperado: el voraz por razón toma A y B ya no cabe (f = 2); el mejor individual es B (f = 10), que es el óptimo.",
+  "parametros": {"numero_nodos": 2, "numero_rondas": 1, "cupo_participantes_por_ronda_k": 2,
+                 "presupuesto_ruido_por_ronda_B": 1, "presupuesto_costos_participacion_por_ronda": 10},
+  "grafo": [],
+  "nodos": [
+    {"id": "A", "coeficiente_utilidad": 2, "presupuesto_total_nodo": 1, "costo_participacion": 1},
+    {"id": "B", "coeficiente_utilidad": 10, "presupuesto_total_nodo": 1, "costo_participacion": 10}
+  ]
+}
