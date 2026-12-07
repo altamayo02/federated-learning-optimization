@@ -26,6 +26,7 @@ import json
 import math
 import os
 import time
+import copy
 from datetime import datetime, timezone
 
 DATA = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "data")
@@ -156,33 +157,42 @@ def busqueda_local(inst, x, max_iter=None):
 	x = list(x)
 	s = inst.carga(x)
 	max_iter = inst.B if max_iter is None else max_iter
-	movimientos = []
+	movimientos = [[], []]
+	dos_inst = [inst, copy.deepcopy(inst)]
 	for it in range(1, max_iter + 1):
 		mejor, mov = EPS, None
+		dos_mejores = []
 		soporte = [i for i in range(inst.N) if x[i] > 0]
 		libre = sum(x) < inst.B
 		for j in range(inst.N):
-			if libre:
+			""" if libre:
 				d = inst.delta(x, s, {j: 1})
 				if d > mejor:
-					mejor, mov = d, {j: 1}
+					mejor, mov = d, {j: 1} """
+			# Se prueba pasar  una unidad de un nodo  a un vecino. Si la utilidad total sube, se acepta
 			for i in soporte:
 				if i != j:
 					d = inst.delta(x, s, {i: -1, j: 1})
 					if d > mejor:
 						mejor, mov = d, {i: -1, j: 1}
-		for i in soporte:
+						dos_mejores.append((mejor, mov))
+						if len(dos_mejores) > 2:
+							dos_mejores.pop(0)
+		""" for i in soporte:
 			d = inst.delta(x, s, {i: -1})
 			if d > mejor:
-				mejor, mov = d, {i: -1}
+				mejor, mov = d, {i: -1} """
 		if mov is None:
 			break
-		inst.aplicar(x, s, mov)
-		movimientos.append({
+		movimientos[0].append({
 			"iteracion": it,
-			"movimiento": {inst.ids[i]: d for i, d in mov.items()},
-			"ganancia": mejor})
-	return x, movimientos
+			"movimiento": {inst.ids[i]: d for i, d in dos_mejores[0][1].items()},
+			"ganancia": dos_mejores[0][0]})
+		movimientos[1].append({
+			"iteracion": it,
+			"movimiento": {inst.ids[i]: d for i, d in dos_mejores[1][1].items()},
+			"ganancia": dos_mejores[1][0]})
+	return x, movimientos[0], movimientos[1]
 
 
 def heuristica(inst):
@@ -190,8 +200,8 @@ def heuristica(inst):
 	xv, _ = voraz(inst, traza=False)
 	xc, _ = concentrar(inst)
 	inicio, origen = (xc, "concentrar") if inst.U(xc) > inst.U(xv) + EPS else (xv, "voraz")
-	x, movs = busqueda_local(inst, inicio)
-	return x, origen, movs
+	x, movs0, movs1 = busqueda_local(inst, inicio)
+	return x, origen, movs0, movs1
 
 
 def exacto(inst, limite=2_000_000):
@@ -225,7 +235,7 @@ def resolver(inst, verificar_exacto=True):
 	t_voraz = time.perf_counter() - t0
 	xc, valores_c = concentrar(inst)
 	t1 = time.perf_counter()
-	xh, origen, movs = heuristica(inst)
+	xh, origen, movs0, movs1 = heuristica(inst)
 	t_heur = time.perf_counter() - t1
 	r = {
 		"modelo": inst.modelo, "gamma": inst.gamma, "B": inst.B,
