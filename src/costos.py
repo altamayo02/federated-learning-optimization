@@ -134,10 +134,10 @@ def texto(nombre, r):
 	L.append(f"Mejor: {', '.join(r['mejor_individual']['seleccion']) or '(ninguno cabe)'}   "
 	         f"f={r['mejor_individual']['f']:.4f}")
 	res = r["resultado"]
-	L.append(f"\nResultado ({res['origen']}): {', '.join(res['seleccion'])}   f={res['f']:.4f}   costo={res['costo']}")
+	L.append(f"\nResultado ({res['origen']}): {', '.join(res['seleccion']) or '(vacía)'}   f={res['f']:.4f}   costo={res['costo']}")
 	if "exacto" in r:
 		e = r["exacto"]
-		L.append(f"Óptimo exacto: {', '.join(e['seleccion'])}   f*={e['f']:.4f}   razón={e['razon_sobre_optimo']:.4f}")
+		L.append(f"Óptimo exacto: {', '.join(e['seleccion']) or '(vacío)'}   f*={e['f']:.4f}   razón={e['razon_sobre_optimo']:.4f}")
 	L.append("\n-- Verificación --")
 	for k, ok in r["verificacion"].items():
 		L.append(f"  [{'OK' if ok else 'FALLA'}] {k}")
@@ -156,6 +156,8 @@ def main():
 	for ruta in a.entrada:
 		with open(ruta, encoding="utf-8") as fh:
 			inst = red.Instancia(json.load(fh))
+		if any(c <= 0 for c in inst.c):
+			ap.error(f"{ruta}: costo_participacion debe ser > 0 en todos los nodos (la razón divide por c_i)")
 		# sufijo para no sobrescribir los resultados de red.py del mismo caso
 		nombre = os.path.splitext(os.path.basename(ruta))[0] + "_v1"
 		r = resolver(inst, verificar_exacto=not a.sin_exacto)

@@ -1,4 +1,4 @@
-import os, random, sys, unittest
+import os, random, subprocess, sys, tempfile, unittest
 RAIZ = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
 sys.path.insert(0, os.path.join(RAIZ, "src"))
 import fallas, generador, red
@@ -65,6 +65,33 @@ class Simulacion(unittest.TestCase):
                     self.assertTrue(all(r["verificacion"].values()), r["verificacion"])
                     self.assertEqual(r["disponible"] - r["gastado"], r["pasa_a_siguiente"])
                 self.assertTrue(any(r["pasa_a_siguiente"] > 0 for r in rondas))
+
+
+class Entradas(unittest.TestCase):
+    def correr(self, d, *extra):
+        with tempfile.TemporaryDirectory() as tmp:
+            ruta = os.path.join(tmp, "caso.json")
+            with open(ruta, "w", encoding="utf-8") as fh:
+                json.dump(d, fh)
+            return subprocess.run([sys.executable, os.path.join(RAIZ, "src", "fallas.py"), ruta,
+                                   "--repeticiones", "2", "-o", tmp] + list(extra),
+                                  capture_output=True, text=True)
+
+    def test_errores_claros(self):
+        d = generador.generar(4, 1)
+        casos = [(dict(d, parametros=dict(d["parametros"], numero_rondas=0)), [], "numero_rondas"),
+                 (d, ["--q", "1.5"], "[0, 1]"),
+                 (d, ["--repeticiones", "0"], "--repeticiones"),
+                 (d, ["--presupuesto-total", "-1"], "--presupuesto-total")]
+        for datos, extra, texto in casos:
+            p = self.correr(datos, *extra)
+            self.assertEqual(p.returncode, 2, p.stderr)
+            self.assertIn(texto, p.stderr)
+
+    def test_B0_y_N1(self):
+        d = generador.generar(1, 1)
+        p = self.correr(d, "--presupuesto-total", "0", "--q", "0", "1")
+        self.assertEqual(p.returncode, 0, p.stderr)
 
 
 if __name__ == "__main__":

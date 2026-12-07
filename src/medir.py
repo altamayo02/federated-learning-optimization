@@ -86,7 +86,7 @@ def v2_fallas(N, semilla, q=0.2):
 	pasos = sum(max(len(red.seleccion_voraz(inst, a, m)[0]) for m in ("ganancia", "razon"))
 	            for a in act)
 	fn = lambda: fallas.simular(inst, B, "uniforme", act, traza=False)
-	# selección por ronda + sorteo O(N) por ronda + B unidades con montículo de tamaño k
+	# selección por ronda + filtro O(N) de elegibles por ronda + B unidades con montículo de tamaño k
 	return fn, pasos * N * N + inst.T * N + B * math.log2(max(2, inst.k)), {"B_total": B, "q": q, "pasos": pasos}
 
 

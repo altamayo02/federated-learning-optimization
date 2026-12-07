@@ -37,7 +37,9 @@
   showstringspaces=false,
   frame=single,
   extendedchars=true,
-  inputencoding=utf8
+  inputencoding=utf8,
+  literate={á}{{\'a}}1 {é}{{\'e}}1 {í}{{\'i}}1 {ó}{{\'o}}1 {ú}{{\'u}}1
+           {ñ}{{\~n}}1 {·}{{$\cdot$}}1 {…}{{\dots}}1
 }
 \lstset{style=codigo}
 
@@ -47,7 +49,7 @@
 \affil{Análisis y Diseño de Algoritmos $\cdot$ Grupo 2}
 \affil{Universidad de Caldas}
 
-\date{6 de noviembre de 2026}
+\date{6 de noviembre de 2026; actualizado el 6 de diciembre de 2026 (segunda entrega)}
 
 \begin{document}
 
@@ -76,10 +78,15 @@ Las dos partes se encadenan a lo largo de $T$ rondas. La selección decide quié
 participa, el reparto decide cuánto ruido gasta cada uno y el presupuesto total
 de cada nodo, $P_i$, se va gastando de una ronda a otra.
 
-Quedan para etapas posteriores del cronograma los fallos de nodos, las
-externalidades de red en el reparto, el algoritmo exacto con su $T(n)$, la cota
-de aproximación con costos y la validación experimental con instancias
-crecientes.
+En la primera entrega quedaron para etapas posteriores los fallos de nodos, las
+externalidades de red en el reparto, la cota de aproximación con costos y la
+validación experimental con instancias crecientes. La segunda entrega las
+cubre con tres variantes y una medición de tiempos, cada una en un módulo
+nuevo; \texttt{src/red.py} no cambia y sigue resolviendo el caso base. La
+sección~\ref{sec:variantes} resume las variantes, y las secciones de
+estructura, formatos, ejecución, validación y limitaciones tienen una parte
+nueva para esos módulos. La deducción de $T(n)$, las garantías y el
+análisis de las mediciones están en el informe (\texttt{doc/Formalización.pdf}).
 
 %=====================================================================
 \section{Contexto e investigación previa}
@@ -143,7 +150,8 @@ Karp (1972); \texttt{Formalización.pdf}, Teorema de NP-dureza \\
   Mientras $N$ lo permite, comparamos además con el óptimo por fuerza bruta.
   \item El caso trae costos distintos además del cupo, y con ellos la cota
   $(1-1/e)$ no aplica tal cual. Por eso implementamos dos variantes del voraz
-  y damos la comparación con el óptimo solo como referencia (sección~12).
+  y damos la comparación con el óptimo solo como referencia
+  (sección~\ref{sec:limitaciones}).
 \end{itemize}
 
 %=====================================================================
@@ -367,7 +375,8 @@ individual ni enumera semillas. Por eso no podemos afirmar ninguna de las dos
 garantías. En el caso entregado el resultado coincide con el óptimo
 (razón 1,0), pero es un resultado de esa instancia, no una garantía. Añadir el
 mejor nodo individual es barato ($N$ evaluaciones por ronda) y es el siguiente
-paso.
+paso. La segunda entrega lo implementa en \texttt{src/costos.py}
+(sección~\ref{sec:v1}).
 
 %=====================================================================
 \section{Análisis de complejidad}
@@ -405,17 +414,167 @@ uno. Para $N=15$, $k=5$ son 4\,944 subconjuntos por ronda. Se omite si hay más
 de 300\,000, y \texttt{-{}-sin-exacto} la omite siempre.
 
 %=====================================================================
+\section{Variantes de la segunda entrega}\label{sec:variantes}
+%=====================================================================
+
+Cada variante está en un módulo propio. \texttt{costos.py} y
+\texttt{fallas.py} importan \texttt{red.py} y reutilizan su \texttt{Instancia},
+su $f$, la selección y el reparto sin modificarlos; \texttt{grafo.py} es
+independiente porque su objetivo es otro. Aquí se resumen las decisiones que
+afectan el uso del código; la formulación, la deducción de $T(n)$ y las
+garantías están en el informe.
+
+\subsection{Variante 1: costos de participación distintos}\label{sec:v1}
+
+\begin{itemize}[leftmargin=*,label=$\bullet$]
+  \item Problema: maximizar $f(S)$ con $\sum_{i\in S}c_i\le C$, en una sola
+  selección. No hay cupo $k$: el campo
+  \path{cupo_participantes_por_ronda_k} se lee pero no se usa, y tampoco
+  intervienen el reparto, las rondas ni los $P_i$. $f$ es la de la
+  sección~4.
+  \item Algoritmo de Khuller, Moss y Naor (1999): el mejor entre el voraz por
+  razón (ganancia marginal sobre costo) y el mejor nodo individual,
+  $\argmax_{c_i\le C}f(\{i\})$. Garantiza
+  $f(S)\ge\frac12(1-1/e)f(S^*)\approx0{,}3161\,f(S^*)$; para $f$ monótona y
+  submodular en general la misma cota la dan Krause y Guestrin (2005).
+  \item El voraz descarta en cada paso los nodos que ya no caben. Como el costo
+  acumulado solo crece, el conjunto elegido es el mismo que si recorriera todos
+  los nodos por razón y saltara los que no caben, que es como lo describe KMN.
+  Una prueba automática lo comprueba.
+  \item Desempates: mayor razón y luego menor índice. Si el voraz y el mejor
+  individual dan la misma $f$, se entrega el voraz.
+\end{itemize}
+
+\subsection{Variante 2: \texorpdfstring{$T$}{T} rondas con fallos de probabilidad \texorpdfstring{$q$}{q}}
+
+\begin{itemize}[leftmargin=*,label=$\bullet$]
+  \item $B$ es el presupuesto total de ruido para las $T$ rondas. Por defecto
+  $B=T\cdot{}$\path{presupuesto_ruido_por_ronda_B}; con el caso N15,
+  $B=3\cdot30=90$.
+  \item Fallos absorbentes: la ronda 1 empieza con todos los nodos activos y,
+  entre una ronda y la siguiente, cada nodo activo falla con probabilidad $q$ y
+  no vuelve. El conjunto de activos se conoce antes de seleccionar.
+  \item Cada ronda usa la solución base sin cambios: selección (los dos modos,
+  con cupo $k$ y costos $C$) entre los activos que conservan presupuesto
+  propio, y reparto voraz de lo disponible.
+  \item Gasto planeado $b_t$: uniforme $b_t=\lfloor B/T\rfloor$; concentrado
+  $b_t=\bigl\lfloor B(T-t+1)/\tfrac{T(T+1)}{2}\bigr\rfloor$. La última ronda
+  recibe todo lo que queda, $b_T=B-\sum_{t<T}b_t$, así que el plan siempre suma
+  $B$. Lo disponible en la ronda $t$ es $b_t$ más lo que no se gastó antes.
+  \item En cada repetición se sortea una sola trayectoria de fallos y se simula
+  con las dos políticas, de modo que la comparación es pareada. La semilla de la
+  repetición $r$ es $\mathit{semilla}\cdot1\,000\,003+r$, y en cada ronda se
+  sortean $N$ números aunque haya nodos caídos, para que la secuencia sea la
+  misma para todo $q$.
+  \item Costo de una simulación: $O\bigl(T(N\,k\,\tau+N)+B\log k\bigr)$ con
+  $\tau=N$ el costo de una ganancia marginal.
+\end{itemize}
+
+\subsection{Variante 3: nodos unidos por un grafo}
+
+Cada nodo tiene una utilidad propia $u_i$ creciente y cóncava, y la carga de
+sus vecinos es $s_i=\sum_{j\in N(i)}w_{ij}x_j$. El programa maximiza
+$U(x)=\sum_iU_i(x)$ con $\sum_ix_i\le B$ y $x_i$ enteros no negativos, con uno
+de dos modelos:
+\[
+  \text{aditivo: } U_i(x)=u_i(x_i)+\gamma\,s_i,
+  \qquad
+  \text{competencia: } U_i(x)=u_i\bigl(\max(0,\;x_i-\gamma\,s_i)\bigr).
+\]
+En el aditivo $U$ es separable y cóncava, y el voraz de la Parte 1 es óptimo.
+En el de competencia no lo es, y por eso hay una heurística:
+
+\begin{itemize}[leftmargin=*,label=$\bullet$]
+  \item \emph{voraz}: entrega cada unidad al nodo de mayor ganancia marginal de
+  $U$ (desempate por menor índice) y se detiene antes de gastar $B$ si ninguna
+  ganancia es positiva;
+  \item \emph{concentrar}: prueba dar las $B$ unidades a un solo nodo y se
+  queda con el mejor;
+  \item \emph{heurística}: parte del mejor entre voraz y concentrar (concentrar
+  solo si es estrictamente mejor) y aplica búsqueda local de mejor mejora con
+  tres movimientos: mover una unidad de $i$ a $j$, agregar una unidad si sobra
+  presupuesto o quitar una. Para cuando ningún movimiento mejora o tras $B$
+  iteraciones;
+  \item \emph{exacto}: enumera todos los repartos, solo para verificar
+  instancias pequeñas.
+\end{itemize}
+
+Las ganancias se calculan solo sobre los nodos afectados por el cambio (el
+nodo y sus vecinos), con la carga $s$ actualizada de forma incremental. Este
+módulo no usa costos, cupo, rondas ni $P_i$.
+
+\subsection{Medición de tiempos}\label{sec:medir}
+
+\texttt{medir.py} genera para cada pieza y cada tamaño $N$ una instancia con
+\texttt{generador.generar} (semilla fija, en memoria, sin escribir archivos),
+mide la pieza y la compara con su conteo de operaciones $T(n)$:
+
+\begin{table}[htbp]
+\centering
+\small
+\renewcommand{\arraystretch}{1.2}
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{2.6cm}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}p{4.2cm}>{\raggedright\arraybackslash}p{2.4cm}@{}}
+\toprule
+Pieza & Qué se mide & $T(n)$ contado & Tamaños por defecto \\
+\midrule
+\texttt{base\_seleccion} & Los dos modos de \texttt{seleccion\_voraz} con
+todos los nodos elegibles & $\mathit{pasos}\cdot N^2$ & 20, 40, 80, 160, 320 \\
+\texttt{base\_reparto} & \texttt{reparto\_voraz} de $B$ entre los $k$
+primeros nodos & $B\log_2k$ & 20, 40, 80, 160, 320 \\
+\texttt{v1\_costos} & Voraz por razón y mejor individual &
+$(|S|+1)\cdot N^2$ & 20, 40, 80, 160, 320 \\
+\texttt{v2\_fallas} & Una simulación con política uniforme, $q=0{,}2$ y
+$B=T\cdot B_{\text{ronda}}$ & $T\cdot\mathit{pasos}\cdot N^2+T\,N+B\log_2k$
+(pasos sumados en las $T$ rondas) & 20, 40, 80, 160, 320 \\
+\texttt{v3\_voraz} & Voraz de la variante 3, competencia, densidad 0,3,
+$\gamma=0{,}2$ & $B(N+2|E|)$ & 15, 30, 60, 120, 240 \\
+\texttt{v3\_heuristica} & Heurística completa, misma instancia &
+$B(N+2|E|)+(\mathit{it}+1)(|\mathit{sop}|+1)\,N(1+\Delta)$ &
+15, 30, 60, 120, 240 \\
+\bottomrule
+\end{tabularx}
+\caption{Piezas medidas por \texttt{medir.py}. $\mathit{pasos}$ es el número de
+nodos que elige el voraz, $\mathit{it}$ las iteraciones de la búsqueda local,
+$|\mathit{sop}|$ los nodos con presupuesto en el reparto voraz y $\Delta$ el
+grado medio.}
+\end{table}
+
+Cada tiempo es la mediana de 5 mediciones (\texttt{-{}-repeticiones}). Si una
+llamada dura menos de 50~ms, se repite duplicando el número de llamadas hasta
+superar ese tiempo y se divide, para que la resolución del reloj no domine. La
+constante $c$ es la mediana de $\mathit{tiempo}/T(n)$ y la gráfica compara los
+tiempos con $c\cdot T(n)$. Las pendientes del resumen se calculan entre el
+primer y el último tamaño:
+$\ln(y_{\text{último}}/y_{\text{primero}})/\ln(N_{\text{último}}/N_{\text{primero}})$.
+
+%=====================================================================
 \section{Estructura del código}
 %=====================================================================
 
 \begin{alltt}
 src/red.py            solución base (un solo módulo, sin dependencias)
-tests/test\_red.py     pruebas automáticas
+src/generador.py      instancias sintéticas con semilla
+src/costos.py         variante 1: costos de participación
+src/fallas.py         variante 2: T rondas con fallos
+src/grafo.py          variante 3: reparto con interacciones de red
+src/medir.py          tiempos contra T(n), CSV y gráficas SVG
+tests/test\_red.py     pruebas de la solución base
+tests/test\_costos.py  pruebas de la variante 1
+tests/test\_fallas.py  pruebas de la variante 2
+tests/test\_grafo.py   pruebas de la variante 3 y del generador
+tests/test\_medir.py   prueba de la medición
 data/N15.json         caso de la docente
+data/control/         casos de control de las variantes 1 y 3
+data/sinteticas/      salida por defecto de generador.py (se crea al usarlo)
 data/results/         <caso>.json (última ejecución de cada caso)
 data/trace/           <caso>\_<fecha>.txt (una por ejecución)
+data/mediciones/      <pieza>.csv, <pieza>.svg y resumen.csv
 doc/                  informe (.pdf y .tex) y este manual
 \end{alltt}
+
+Los módulos nuevos solo usan la biblioteca estándar, igual que
+\texttt{red.py}. Se importan entre sí por nombre (\texttt{import red}), así que
+se ejecutan como \texttt{python3 src/<módulo>.py} desde cualquier directorio.
 
 Funciones de \texttt{src/red.py}:
 
@@ -455,8 +614,82 @@ Traza legible y línea de comandos \\
 \caption{Responsabilidades de las funciones principales.}
 \end{table}
 
+\subsection{Funciones de los módulos nuevos}
+
+Los costos salen de los comentarios del código. $N$ es el número de nodos,
+$|E|$ el de aristas, $|S|$ el tamaño del conjunto elegido, $\tau=N$ el costo
+de una ganancia marginal de $f$ y $\Delta$ el grado máximo.
+
+\begin{table}[htbp]
+\centering
+\small
+\renewcommand{\arraystretch}{1.2}
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{3.9cm}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}p{3.6cm}@{}}
+\toprule
+Función & Responsabilidad & Costo \\
+\midrule
+\multicolumn{3}{@{}l}{\texttt{src/generador.py}} \\
+\texttt{generar} & Arma el diccionario de una instancia
+(\texttt{N}, \texttt{semilla}, \texttt{densidad}, \texttt{T}, \texttt{gamma},
+\texttt{modelo}) & $O(N^2)$: sortea cada par \\
+\texttt{main} & Línea de comandos; escribe un JSON por tamaño & \\
+\addlinespace
+\multicolumn{3}{@{}l}{\texttt{src/costos.py}} \\
+\texttt{voraz\_razon} & Voraz por ganancia/costo con descarte de los que no
+caben; traza por paso & $O(|S|\cdot N\cdot N)$ \\
+\texttt{mejor\_individual} & $\argmax f(\{i\})$ entre los que caben &
+$O(N\cdot N)$ \\
+\texttt{exacto} & Recorre los subconjuntos que caben en $C$ (poda por costo);
+\texttt{None} si $2^N>2^{20}$ & Hasta $2^N$ evaluaciones de $f$ \\
+\texttt{resolver} & Mejor de los dos, exacto opcional y verificaciones & \\
+\texttt{texto}, \texttt{main} & Traza legible y línea de comandos & \\
+\addlinespace
+\multicolumn{3}{@{}l}{\texttt{src/fallas.py}} \\
+\texttt{plan} & Gasto planeado $b_t$ de una política & $O(T)$ \\
+\texttt{trayectoria} & Activos de cada ronda (fallos absorbentes) &
+$O(T\cdot N)$ \\
+\texttt{simular} & Una trayectoria con una política: selección y reparto de la
+base por ronda, arrastre de lo no gastado & $O\bigl(T(N k\tau+N)+B\log k\bigr)$ \\
+\texttt{comparar} & Para cada $q$, \texttt{repeticiones} trayectorias simuladas
+con las dos políticas & $2\cdot|q|\cdot R$ simulaciones \\
+\texttt{texto}, \texttt{main} & Traza legible y línea de comandos & \\
+\addlinespace
+\multicolumn{3}{@{}l}{\texttt{src/grafo.py}} \\
+\texttt{InstanciaGrafo} & Lee el JSON; \texttt{u} (tabla o $a_i\ln(1+x)$),
+\texttt{carga}, \texttt{U\_nodo}, \texttt{U}, \texttt{delta}, \texttt{aplicar},
+\texttt{tablas\_validas} & \texttt{carga} y \texttt{U}: $O(N+|E|)$;
+\texttt{delta} y \texttt{aplicar}: suma de grados de los nodos cambiados;
+\texttt{U\_nodo}: $O(1)$ \\
+\texttt{voraz} & Unidad a unidad al de mayor ganancia de $U$ &
+$O\bigl(B(N+|E|)\bigr)$ \\
+\texttt{concentrar} & Las $B$ unidades a un solo nodo, el mejor &
+$O(N+|E|)$ \\
+\texttt{busqueda\_local} & Mejor movimiento (mover, agregar o quitar), a lo
+sumo \texttt{max\_iter} $=B$ iteraciones & $O(B\cdot N\cdot\Delta)$ por
+iteración \\
+\texttt{heuristica} & Búsqueda local desde el mejor entre voraz y concentrar
+& Voraz más búsqueda local \\
+\texttt{exacto} & Enumera los $\binom{B+N}{N}$ repartos; \texttt{None} si son
+más de 2\,000\,000 & $\binom{B+N}{N}$ evaluaciones de $U$ \\
+\texttt{resolver}, \texttt{texto}, \texttt{main} & Orquesta, verifica, traza y
+línea de comandos & \\
+\addlinespace
+\multicolumn{3}{@{}l}{\texttt{src/medir.py}} \\
+\texttt{cronometrar} & Mediana de las repeticiones; repite las llamadas cortas
+hasta 50~ms & \\
+\texttt{base\_seleccion}, \dots, \texttt{v3\_heuristica} & Preparan cada pieza:
+devuelven la función a medir, $T(n)$ y los parámetros & \\
+\texttt{medir\_pieza} & Mide los tamaños, calcula $c$ y pendientes, escribe
+CSV y SVG & \\
+\texttt{svg\_loglog} & Gráfica log-log: puntos medidos y línea $c\cdot T(n)$ & \\
+\texttt{main} & Línea de comandos; actualiza \texttt{resumen.csv} & \\
+\bottomrule
+\end{tabularx}
+\caption{Funciones de los módulos de la segunda entrega.}
+\end{table}
+
 %=====================================================================
-\section{Formatos de entrada y salida}
+\section{Formatos de entrada y salida}\label{sec:formatos}
 %=====================================================================
 
 \subsection{Entrada (JSON)}
@@ -529,6 +762,311 @@ cada vez, pero las trazas se acumulan. La evidencia entregada es
 \path{data/results/N15.json}, y su traza es
 \path{data/trace/N15_2026-11-05-10-00-00.txt}. Ambas registran 0,001095~s.
 
+\subsection{Entrada de las variantes 1 y 2}
+
+\texttt{costos.py} y \texttt{fallas.py} leen el mismo formato de
+\texttt{data/N15.json} con la clase \texttt{Instancia} de \texttt{red.py}, así
+que valen las mismas reglas. \texttt{costos.py} ignora $k$, $B$, $T$ y $P_i$;
+\texttt{fallas.py} usa todos los campos.
+
+Entradas inválidas. La clave \texttt{grafo} es obligatoria en todos los
+programas, aunque puede ir vacía (\texttt{[]}). \texttt{costos.py} y
+\texttt{fallas.py} terminan con un mensaje de uso (código 2) si algún
+\texttt{costo\_participacion} es $\le0$; \texttt{fallas.py} también si
+\texttt{numero\_rondas} $<1$, si \texttt{-{}-repeticiones} $<1$, si algún
+\texttt{-{}-q} está fuera de $[0,1]$ o si \texttt{-{}-presupuesto-total} es
+negativo. \texttt{red.py} no cambió: con un costo igual a 0 falla por división
+entre cero, porque el modelo exige $c_i>0$.
+
+\subsection{Entrada de la variante 3 (\texorpdfstring{\texttt{grafo.py}}{grafo.py})}
+
+Ejemplo: el control \texttt{data/control/v3\_competencia.json} (sin el campo
+\texttt{descripcion}, que es solo documentación):
+
+\begin{lstlisting}
+{
+  "parametros": {"presupuesto_ruido_por_ronda_B": 2, "gamma": 1,
+                 "modelo_interaccion": "competencia"},
+  "grafo": [{"u": "A", "v": "B", "peso_influencia": 1.0}],
+  "nodos": [{"id": "A", "utilidad": [0, 6, 7]},
+            {"id": "B", "utilidad": [0, 5, 9]}]
+}
+\end{lstlisting}
+
+\begin{table}[htbp]
+\centering
+\small
+\renewcommand{\arraystretch}{1.2}
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{5.6cm}>{\raggedright\arraybackslash}X@{}}
+\toprule
+Campo & Uso \\
+\midrule
+\path{parametros.presupuesto_ruido_por_ronda_B} & $B$; obligatorio \\
+\addlinespace
+\texttt{parametros.gamma} & $\gamma$; opcional, 1 si falta;
+\texttt{-{}-gamma} lo sobrescribe \\
+\addlinespace
+\path{parametros.modelo_interaccion} & \texttt{"aditivo"} o
+\texttt{"competencia"}; opcional, \texttt{"competencia"} si falta;
+\texttt{-{}-modelo} lo sobrescribe. Otro valor termina con
+\texttt{ValueError} \\
+\addlinespace
+\texttt{grafo[]}: \texttt{u}, \texttt{v}, \texttt{peso\_influencia} & Aristas
+no dirigidas con $w_{ij}$; obligatorio (puede ser \texttt{[]}) \\
+\addlinespace
+\texttt{nodos[].id} & Identificador \\
+\addlinespace
+\texttt{nodos[].utilidad} & Tabla $u_i(0),u_i(1),\dots$; tiene prioridad sobre
+el coeficiente \\
+\addlinespace
+\path{nodos[].coeficiente_utilidad} & Si no hay tabla, $u_i(x)=a_i\ln(1+x)$
+como en la base. Si falta lo uno y lo otro, \texttt{ValueError} \\
+\bottomrule
+\end{tabularx}
+\caption{Campos que lee \texttt{grafo.py}. Los demás (costos, cupo, rondas,
+$P_i$) se ignoran, así que también acepta \texttt{data/N15.json} y las
+instancias del generador.}
+\end{table}
+
+En el modelo de competencia la utilidad propia se evalúa en
+$\max(0,x_i-\gamma s_i)$, que no es entero. Por eso las tablas se interpolan
+linealmente entre enteros, $u_i(y)=t_{\lfloor y\rfloor}+(y-\lfloor y\rfloor)
+(t_{\lfloor y\rfloor+1}-t_{\lfloor y\rfloor})$, y a partir del último valor de
+la tabla la utilidad se queda constante en ese valor. El programa no rechaza una
+tabla que no sea creciente y cóncava: lo informa en la verificación
+(\texttt{utilidades propias crecientes y cóncavas}).
+
+\subsection{Instancias sintéticas (\texorpdfstring{\texttt{generador.py}}{generador.py})}
+
+El generador escribe el mismo formato de \texttt{data/N15.json}, más un campo
+\texttt{generador} con \texttt{semilla} y \texttt{densidad}, que
+\texttt{red.py} ignora. Con la misma semilla y los mismos argumentos el archivo
+es idéntico. Los rangos imitan el caso de la docente:
+
+\begin{table}[htbp]
+\centering
+\small
+\renewcommand{\arraystretch}{1.2}
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{5.6cm}>{\raggedright\arraybackslash}X@{}}
+\toprule
+Campo & Valor generado \\
+\midrule
+\texttt{id} & \texttt{N01}, \texttt{N02}, \dots, con al menos dos dígitos
+(\texttt{N001} si $N\ge100$) \\
+\path{coeficiente_utilidad} & Uniforme en $[7{,}5;\,12{,}5]$, un decimal \\
+\path{presupuesto_total_nodo} & $6\cdot T$ \\
+\path{costo_participacion} & Entero uniforme en $[2,7]$ \\
+\texttt{peso\_influencia} & Uno de $\{0{,}20;\,0{,}25;\,\dots;\,0{,}80\}$ \\
+Aristas & Cada par $\{i,j\}$ existe con probabilidad \texttt{densidad}
+(1,0 = grafo completo). Se sortea siempre, así que la densidad no altera los
+demás valores \\
+\path{cupo_participantes_por_ronda_k} & $\max(1,\lfloor N/3\rfloor)$ \\
+\path{presupuesto_ruido_por_ronda_B} & $2N$ \\
+\path{presupuesto_costos_participacion_por_ronda} & $\operatorname{round}(4{,}8\,k)$ \\
+\texttt{numero\_rondas} & \texttt{-{}-rondas} (3 por defecto) \\
+\texttt{gamma}, \path{modelo_interaccion} & Solo si se pasan
+\texttt{-{}-gamma} y \texttt{-{}-modelo} \\
+\bottomrule
+\end{tabularx}
+\caption{Parámetros de las instancias sintéticas.}
+\end{table}
+
+Nombre del archivo: \path{<salida>/G_N<N>_s<semilla>.json}, con
+\texttt{\_<modelo>} al final si se pasa \texttt{-{}-modelo}; por ejemplo
+\path{G_N8_s2026_competencia.json}. La salida por defecto es
+\path{data/sinteticas/}. \texttt{medir.py} no lee estos archivos: genera las
+instancias en memoria con la misma función.
+
+\subsection{Salida de la variante 1 (sufijo \texorpdfstring{\texttt{\_v1}}{\_v1})}
+
+\texttt{costos.py} agrega \texttt{\_v1} al nombre del caso para no sobrescribir
+el resultado de \texttt{red.py}: \texttt{data/N15.json} produce
+\path{results/N15_v1.json} y \path{trace/N15_v1_<fecha>.txt}.
+
+\begin{table}[htbp]
+\centering
+\small
+\renewcommand{\arraystretch}{1.2}
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{5.6cm}>{\raggedright\arraybackslash}X@{}}
+\toprule
+Campo & Contenido \\
+\midrule
+\texttt{caso}, \texttt{N}, \texttt{C}, \texttt{tiempo\_segundos} & Nombre con
+sufijo, tamaño, presupuesto de costos y tiempo de voraz más mejor individual
+(sin el exacto) \\
+\addlinespace
+\texttt{voraz\_razon}: \texttt{seleccion}, \texttt{f}, \texttt{costo} &
+Conjunto del voraz por razón \\
+\addlinespace
+\texttt{voraz\_razon.traza[]} & Por paso: \texttt{paso}, \texttt{elegido},
+\texttt{ganancia\_marginal}, \texttt{costo}, \texttt{razon},
+\texttt{costo\_acumulado}, \texttt{candidatos\_razon} (razón de cada candidato)
+y, si los hay, \texttt{descartados\_despues} \\
+\addlinespace
+\texttt{mejor\_individual}: \texttt{seleccion}, \texttt{f},
+\texttt{f\_por\_nodo} & El mejor nodo solo y $f(\{i\})$ de cada nodo que cabe \\
+\addlinespace
+\texttt{resultado}: \texttt{seleccion}, \texttt{f}, \texttt{origen},
+\texttt{costo} & El mejor de los dos; \texttt{origen} es
+\texttt{"voraz por razón"} o \texttt{"mejor individual"} \\
+\addlinespace
+\texttt{cota\_garantizada} & $\frac12(1-1/e)$ \\
+\addlinespace
+\texttt{exacto}: \texttt{seleccion}, \texttt{f},
+\texttt{razon\_sobre\_optimo} & Solo si no se pasa \texttt{-{}-sin-exacto} y
+$N\le20$ \\
+\addlinespace
+\texttt{verificacion} & Costo dentro de $C$, nodos distintos, resultado igual
+al máximo de los dos y, con exacto, la cota \\
+\bottomrule
+\end{tabularx}
+\caption{Campos de \texttt{results/<caso>\_v1.json}.}
+\end{table}
+
+\subsection{Salida de la variante 2 (sufijo \texorpdfstring{\texttt{\_v2}}{\_v2})}
+
+\texttt{fallas.py} escribe \path{results/<caso>_v2.json} y
+\path{trace/<caso>_v2_<fecha>.txt}.
+
+\begin{table}[htbp]
+\centering
+\small
+\renewcommand{\arraystretch}{1.2}
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{5.6cm}>{\raggedright\arraybackslash}X@{}}
+\toprule
+Campo & Contenido \\
+\midrule
+\texttt{caso}, \texttt{presupuesto\_total}, \texttt{semilla} & Nombre, $B$
+total y semilla base \\
+\addlinespace
+\path{tiempo_comparacion_segundos} & Tiempo de toda la comparación (todas las
+$q$ y repeticiones, ambas políticas) \\
+\addlinespace
+\texttt{comparacion[]} & Una fila por $q$: \texttt{q},
+\texttt{repeticiones}, \texttt{<política>\_media},
+\texttt{<política>\_desviacion}, \texttt{<política>\_sin\_gastar\_media} (con
+\texttt{<política>} = \texttt{uniforme} o \texttt{concentrada}),
+\texttt{uniforme\_gana\_en} y \texttt{concentrada\_gana\_en} (repeticiones en
+que cada una supera a la otra) \\
+\addlinespace
+\texttt{ejemplo}: \texttt{q}, \texttt{uniforme}, \texttt{concentrada} &
+Trayectoria de la repetición 0 con $q=0{,}3$ (o la primera $q$ de la lista si
+0,3 no está), con traza completa; por política: \texttt{utilidad},
+\texttt{sin\_gastar} y \texttt{rondas[]} \\
+\addlinespace
+\texttt{ejemplo.<política>.rondas[]} & \texttt{ronda}, \texttt{fallaron\_antes},
+\texttt{activos}, \texttt{elegibles}, \texttt{seleccion}, \texttt{f\_S},
+\texttt{traza\_seleccion}, \texttt{planeado}, \texttt{disponible},
+\texttt{gastado}, \texttt{pasa\_a\_siguiente}, \texttt{reparto},
+\texttt{utilidad\_reparto}, \texttt{traza\_reparto} y \texttt{verificacion}
+($S$ dentro de los activos, cupo, costos, gasto dentro de lo disponible y
+topes $P_i$) \\
+\bottomrule
+\end{tabularx}
+\caption{Campos de \texttt{results/<caso>\_v2.json}.}
+\end{table}
+
+\subsection{Salida de la variante 3}
+
+\texttt{grafo.py} agrega el sufijo \texttt{\_v3}, igual que las otras
+variantes, para no sobrescribir los resultados de \texttt{red.py} del mismo
+caso: \path{data/control/v3_competencia.json} produce
+\path{results/v3_competencia_v3.json}. Si se pasa \texttt{-{}-modelo}, el
+nombre es \path{<caso>_<modelo>_v3}; con \texttt{-{}-modelo aditivo} sobre
+ese mismo archivo el resultado es
+\path{results/v3_competencia_aditivo_v3.json}.
+
+\begin{table}[htbp]
+\centering
+\small
+\renewcommand{\arraystretch}{1.2}
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{5.6cm}>{\raggedright\arraybackslash}X@{}}
+\toprule
+Campo & Contenido \\
+\midrule
+\texttt{caso}, \texttt{modelo}, \texttt{gamma}, \texttt{B}, \texttt{N},
+\texttt{aristas} & Datos de la instancia ya resueltos (con las opciones de la
+línea de comandos aplicadas) \\
+\addlinespace
+\texttt{voraz}: \texttt{reparto}, \texttt{utilidad},
+\texttt{tiempo\_segundos}, \texttt{traza[]} & Por unidad: \texttt{unidad},
+\texttt{elegido}, \texttt{ganancia\_marginal}, \texttt{utilidad\_acumulada} y
+\texttt{candidatos} (ganancia de cada nodo) \\
+\addlinespace
+\texttt{concentrar}: \texttt{reparto}, \texttt{utilidad},
+\texttt{utilidad\_por\_nodo} & $U$ al dar las $B$ unidades a cada nodo \\
+\addlinespace
+\texttt{heuristica}: \texttt{reparto}, \texttt{utilidad}, \texttt{inicio},
+\texttt{tiempo\_segundos}, \texttt{busqueda\_local[]} & \texttt{inicio} es
+\texttt{"voraz"} o \texttt{"concentrar"}; cada movimiento tiene
+\texttt{iteracion}, \texttt{movimiento} (\{nodo: $\pm1$\}) y \texttt{ganancia}
+\\
+\addlinespace
+\texttt{exacto}: \texttt{reparto}, \texttt{utilidad} & Solo si no se pasa
+\texttt{-{}-sin-exacto} y $\binom{B+N}{N}\le2\,000\,000$ \\
+\addlinespace
+\texttt{verificacion} & Tablas crecientes y cóncavas, $\sum x_i\le B$ en voraz
+y heurística, enteros no negativos, heurística $\ge$ voraz y, con exacto,
+voraz $=$ óptimo (aditivo) o heurística $=$ óptimo (competencia) \\
+\bottomrule
+\end{tabularx}
+\caption{Campos de \texttt{results/<caso>.json} de \texttt{grafo.py}. Los
+\texttt{reparto} solo listan los nodos con $x_i>0$.}
+\end{table}
+
+\subsection{Trazas de las variantes}
+
+Como en la base, cada ejecución escribe \path{trace/<caso>_AAAA-MM-DD-hh-mm-ss.txt}
+(hora UTC), imprime lo mismo en pantalla y no sobrescribe las anteriores. La
+primera línea identifica el caso y la variante, y la última sección es la
+verificación con \texttt{[OK]} o \texttt{[FALLA]} por condición.
+
+\begin{itemize}[leftmargin=*,label=$\bullet$]
+  \item Variante 1: cada paso del voraz por razón con ganancia, costo, razón y
+  costo acumulado, y la línea \texttt{ya no caben:} con los descartados;
+  después $f(\{i\})$ de cada nodo, el resultado con su origen y el óptimo
+  exacto con la razón.
+  \item Variante 2: la trayectoria de ejemplo con cada política, ronda por
+  ronda (fallidos, activos, selección paso a paso, presupuesto planeado,
+  disponible, gastado y arrastrado, reparto y verificaciones), y al final la
+  tabla de comparación por $q$: media $\pm$ desviación de cada política,
+  repeticiones ganadas por cada una y presupuesto medio sin gastar.
+  \item Variante 3: cada unidad del voraz con la ganancia de todos los
+  candidatos, la utilidad de concentrar en cada nodo, los movimientos de la
+  búsqueda local y el óptimo exacto.
+\end{itemize}
+
+Extracto de \path{data/trace/v3_competencia_v3_2026-12-07-00-27-10.txt}:
+
+\begin{alltt}\small
+-- Voraz (tiempo 0.000048 s) --
+  unidad 1: +A ganancia=6.0000 acumulada=6.0000   [A:+6.0000 B:+5.0000]
+  unidad 2: +A ganancia=1.0000 acumulada=7.0000   [A:+1.0000 B:-6.0000]
+Reparto voraz: A=2   U=7.0000
+\end{alltt}
+
+\subsection{Mediciones (\texorpdfstring{\texttt{medir.py}}{medir.py})}
+
+Por pieza, \path{data/mediciones/<pieza>.csv} con una fila por tamaño y
+\path{data/mediciones/<pieza>.svg} (log-log: puntos con el tiempo medido y
+línea con $c\cdot T(n)$). Columnas del CSV:
+
+\begin{itemize}[leftmargin=*,label=$\bullet$]
+  \item \texttt{N} y los parámetros de la pieza: \texttt{k} y \texttt{pasos}
+  (\texttt{base\_seleccion}); \texttt{k} y \texttt{B} (\texttt{base\_reparto});
+  \texttt{C} y \texttt{pasos} (\texttt{v1\_costos}); \texttt{B\_total},
+  \texttt{q} y \texttt{pasos} (\texttt{v2\_fallas}); \texttt{B} y
+  \texttt{aristas} (\texttt{v3\_voraz}); \texttt{B}, \texttt{aristas} e
+  \texttt{iteraciones} (\texttt{v3\_heuristica});
+  \item \texttt{tiempo\_s} (mediana, en segundos), \texttt{T\_n} (conteo de
+  operaciones), \texttt{tiempo\_sobre\_T} y \texttt{ajuste\_s} ($c\cdot T(n)$).
+\end{itemize}
+
+\path{data/mediciones/resumen.csv} tiene una fila por pieza con
+\texttt{pieza}, \texttt{T(n)} (la expresión), \texttt{c},
+\texttt{pendiente\_medida} y \texttt{pendiente\_T(n)}. Si una corrida mide solo
+algunas piezas, las filas de las demás se conservan del archivo anterior.
+
 %=====================================================================
 \section{Pasos de ejecución}
 %=====================================================================
@@ -553,6 +1091,126 @@ no existen. La carpeta por defecto se resuelve a partir de la ubicación de
 lance. Dos ejecuciones dan la misma selección, el mismo reparto y la misma
 utilidad; solo cambian el tiempo medido y, en otra máquina, el último dígito de
 algunos decimales.
+
+\subsection{Segunda entrega: controles, variantes y mediciones}\label{sec:ejecucion2}
+
+Los mismos comandos del README, desde la raíz del repositorio. Todas las pruebas
+y todos los programas, base y nuevos, corren con Python 3.8 y 3.14.
+
+\begin{lstlisting}
+python3 src/costos.py data/control/v1_razon_vs_individual.json  # control V1
+python3 src/costos.py data/N15.json                     # V1 con el caso N15
+python3 src/fallas.py data/N15.json                     # V2, 200 repeticiones
+python3 src/grafo.py data/control/v3_competencia.json   # control V3, competencia
+python3 src/grafo.py data/control/v3_aditivo.json       # control V3, aditivo
+python3 src/generador.py --n 15 30 60 120 240 --semilla 2026
+python3 tests/test_grafo.py
+python3 tests/test_costos.py
+python3 tests/test_fallas.py
+python3 src/medir.py                                    # todas las piezas
+python3 src/medir.py v3_voraz --n 15 30 60 120 240      # una pieza
+python3 tests/test_medir.py
+\end{lstlisting}
+
+Resultado esperado de cada control (la verificación de la traza termina con
+todas las líneas en \texttt{[OK]}):
+
+\begin{itemize}[leftmargin=*,label=$\bullet$]
+  \item \path{v1_razon_vs_individual.json}: el voraz por razón elige A
+  ($f=2$) y B ya no cabe; el mejor individual es B ($f=10$), que coincide con
+  el óptimo exacto (razón 1,0).
+  \item \path{v3_competencia.json}: el voraz da $(x_A,x_B)=(2,0)$ con $U=7$;
+  la heurística parte de concentrar y llega a $(0,2)$ con $U=9$, igual que el
+  exacto.
+  \item \path{v3_aditivo.json}: el voraz da $(1,1)$ con $U=13$, igual que el
+  exacto.
+\end{itemize}
+
+\texttt{costos.py}, \texttt{fallas.py} y \texttt{grafo.py} escriben en
+\texttt{data/results} y \texttt{data/trace} como \texttt{red.py}, crean las
+subcarpetas si no existen y aceptan varios archivos de entrada. Otros usos
+(los probamos con \texttt{-o} hacia una carpeta temporal, para no tocar
+\texttt{data/}):
+
+\begin{lstlisting}
+python3 src/grafo.py data/control/v3_competencia.json --modelo aditivo
+python3 src/fallas.py data/N15.json --q 0 0.3 --repeticiones 50 -o salida
+python3 src/generador.py --n 30 --densidad 0.3 --gamma 0.2 --modelo competencia
+python3 src/grafo.py data/sinteticas/G_N30_s2026_competencia.json --sin-exacto
+\end{lstlisting}
+
+\begin{table}[htbp]
+\centering
+\small
+\renewcommand{\arraystretch}{1.2}
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{2.3cm}>{\raggedright\arraybackslash}p{4.4cm}>{\raggedright\arraybackslash}X@{}}
+\toprule
+Script & Opción & Efecto y valor por defecto \\
+\midrule
+\texttt{costos.py} & \texttt{entrada} (uno o más) & JSON con el formato de
+\texttt{N15.json} \\
+ & \texttt{-o}, \texttt{-{}-salida} & Carpeta de salida; \texttt{data/} \\
+ & \texttt{-{}-sin-exacto} & Omite la enumeración exhaustiva \\
+\addlinespace
+\texttt{fallas.py} & \texttt{entrada} (uno o más) & Igual que
+\texttt{costos.py} \\
+ & \texttt{-{}-q} (uno o más) & Probabilidades de fallo; 0, 0,1, 0,2, 0,3,
+0,5, 0,8 y 1 (en la línea de comandos con punto decimal) \\
+ & \texttt{-{}-presupuesto-total} & $B$ total; $T$ por el $B$ por ronda del
+JSON \\
+ & \texttt{-{}-repeticiones} & Trayectorias por $q$; 200 \\
+ & \texttt{-{}-semilla} & Semilla base; 2026 \\
+ & \texttt{-o}, \texttt{-{}-salida} & Carpeta de salida; \texttt{data/} \\
+\addlinespace
+\texttt{grafo.py} & \texttt{entrada} (uno o más) & JSON de la
+variante 3 \\
+ & \texttt{-{}-modelo} & \texttt{aditivo} o \texttt{competencia}; el del JSON
+(y si falta, \texttt{competencia}). El nombre de salida pasa a \texttt{<caso>\_<modelo>\_v3} \\
+ & \texttt{-{}-gamma} & $\gamma$; el del JSON (y si falta, 1) \\
+ & \texttt{-o}, \texttt{-{}-salida} & Carpeta de salida; \texttt{data/} \\
+ & \texttt{-{}-sin-exacto} & Omite la enumeración exhaustiva \\
+\addlinespace
+\texttt{generador.py} & \texttt{-{}-n} (uno o más, obligatorio) & Tamaños
+$N$; un archivo por tamaño \\
+ & \texttt{-{}-semilla} & 2026 \\
+ & \texttt{-{}-densidad} & Probabilidad de cada arista; 1,0 \\
+ & \texttt{-{}-rondas} & $T$; 3 \\
+ & \texttt{-{}-gamma}, \texttt{-{}-modelo} & Campos de la variante 3; sin
+valor no se escriben \\
+ & \texttt{-o}, \texttt{-{}-salida} & \path{data/sinteticas/} \\
+\addlinespace
+\texttt{medir.py} & \texttt{piezas} (cero o más) & Nombres de la
+sección~\ref{sec:medir}; todas si no se da ninguna \\
+ & \texttt{-{}-n} (uno o más) & Tamaños; los de cada pieza \\
+ & \texttt{-{}-semilla} & 2026 \\
+ & \texttt{-{}-repeticiones} & Mediciones por tamaño (se toma la mediana); 5 \\
+ & \texttt{-o}, \texttt{-{}-salida} & \path{data/mediciones/} \\
+\bottomrule
+\end{tabularx}
+\caption{Opciones de la línea de comandos de los módulos nuevos (las de
+\texttt{argparse} de cada script).}
+\end{table}
+
+\paragraph{Tiempos aproximados.} En la máquina de desarrollo (Python 3.14),
+los controles y \texttt{costos.py} con N15 terminan en menos de 0,1~s;
+\texttt{fallas.py} con N15 y sus valores por defecto (7 valores de $q$, 200
+repeticiones, dos políticas) tarda unos 2~s
+(\path{tiempo_comparacion_segundos} es 2,45 en la evidencia entregada y 1,96 en
+una corrida posterior); las pruebas tardan menos de 1~s cada una, salvo
+\texttt{test\_medir.py}, que tarda unos 2,5~s; \texttt{medir.py} completo
+tarda unos 3~min (3~min 20~s en la corrida con la que verificamos este
+manual), casi todo en los tamaños mayores de \texttt{v3\_heuristica} y
+\texttt{v3\_voraz}.
+
+\paragraph{Reproducir las mediciones.} \texttt{python3 src/medir.py} vuelve a
+escribir los 6 CSV, las 6 gráficas y \texttt{resumen.csv} en
+\path{data/mediciones/}. Las instancias son las mismas (semilla 2026), pero
+los tiempos dependen de la máquina y de su carga: lo que debe repetirse es que
+\texttt{tiempo\_sobre\_T} se mantenga estable al crecer $N$ y que las
+pendientes de \texttt{resumen.csv} se parezcan, no los segundos. Para no tocar
+la evidencia entregada, use \texttt{-o} con otra carpeta. Para una prueba
+rápida basta \texttt{python3 src/medir.py -{}-n 10 20 -o salida}, que tarda
+unos 7~s.
 
 %=====================================================================
 \section{Ejemplo trabajado con el caso de la docente}
@@ -633,9 +1291,67 @@ nodos elegidos quedan con 0 de presupuesto.
   obtuvo la misma selección, el mismo reparto y la utilidad 699,477.
 \end{enumerate}
 
+\subsection{Validación de la segunda entrega}
+
+\begin{enumerate}[leftmargin=*,label=\arabic*)]
+  \item \textbf{Verificaciones en cada ejecución.} Cada variante escribe en su
+  traza y en el campo \texttt{verificacion} las condiciones de las
+  tablas de la sección~\ref{sec:formatos}. En las evidencias de
+  \path{data/results/} todas dan OK.
+  \item \textbf{Controles.} Los tres de \path{data/control/} dan los valores
+  de la sección~\ref{sec:ejecucion2}; en particular, el de competencia
+  reproduce el de la guía: voraz $(2,0)$ con $U=7$, óptimo y heurística
+  $(0,2)$ con $U=9$.
+  \item \textbf{Pruebas automáticas.}
+  \begin{itemize}[leftmargin=*,label=$\bullet$]
+    \item \texttt{tests/test\_costos.py} (5 pruebas): el control de la
+    variante 1 da A para el voraz por razón ($f=2$), B como resultado y
+    $f$ igual al exacto; en 40 instancias aleatorias pequeñas ($N$ entre 4 y
+    12, densidades 0,2, 0,6 y 1,0, $C$ entre 2 y 20) todas las verificaciones
+    dan OK y $f(S)\ge\frac12(1-1/e)f(S^*)$; en 40 instancias con $N=10$ el
+    voraz con descarte temprano elige el mismo conjunto que el recorrido
+    literal de KMN; si $C$ es menor que todos los costos la selección queda
+    vacía con las verificaciones en OK; y un costo igual a 0 termina con un
+    mensaje de uso (código 2).
+    \item \texttt{tests/test\_fallas.py} (9 pruebas): valores exactos del plan
+    (por ejemplo, $B=90$, $T=3$ da 30, 30, 30 y 45, 30, 15) y que el plan sume
+    $B$ para todo $B<60$ y $T\le6$; las trayectorias son reproducibles,
+    empiezan con todos los nodos y solo pierden nodos; con $q=0$ nadie falla y
+    con $q=1$ no queda nadie después de la ronda 1; con $q=0$ la política
+    uniforme da la misma utilidad que \texttt{red.py} en N15 y gasta todo; con
+    $q=1$ queda sin gastar exactamente $B-b_1$; con topes $P_i=3$ se cumple
+    $\mathit{disponible}-\mathit{gastado}=\mathit{pasa\_a\_siguiente}$ en cada
+    ronda, todas las verificaciones dan OK y hay arrastre; las entradas
+    inválidas (\texttt{numero\_rondas}$=0$, $q=1{,}5$, cero repeticiones,
+    presupuesto negativo) terminan con código 2; y $B=0$ con $N=1$ corre sin
+    error.
+    \item \texttt{tests/test\_grafo.py} (10 pruebas): el control de
+    competencia da exactamente los valores de la guía, y con el modelo aditivo
+    el voraz da el óptimo; en 40 instancias aleatorias con $N=4$, $B=6$,
+    $\gamma\in\{0{,}3;\,1;\,2\}$ y tablas cóncavas en parte de los nodos, el
+    voraz aditivo coincide con el exacto, y en competencia la heurística es
+    factible, no peor que el voraz y no mejor que el exacto; el generador da
+    el mismo archivo con la misma semilla y otro con otra, sus instancias las
+    resuelve \texttt{red.py} con todas las verificaciones en OK, y
+    \texttt{grafo.py} crea la carpeta de salida si no existe; con
+    \texttt{data/N15.json} escribe \path{N15_v3.json} y
+    \path{N15_aditivo_v3.json}, no el \path{N15.json} de la primera entrega;
+    una lista de nodos vacía, una tabla de utilidad vacía o $B<0$ dan un
+    \texttt{ValueError} con mensaje claro; y una tabla más corta que $B$ en un
+    grafo sin aristas se resuelve con las verificaciones en OK.
+    \item \texttt{tests/test\_medir.py} (1 prueba): cada una de las 6 piezas
+    se mide con $N=8$ y $N=12$ en una carpeta temporal, da $c>0$ y escribe su
+    CSV (con esas dos filas) y su SVG.
+  \end{itemize}
+  \item \textbf{Misma versión.} Al volver a ejecutar los comandos de la
+  sección~\ref{sec:ejecucion2} hacia una carpeta temporal, los JSON de
+  \path{data/results/} se reproducen campo por campo salvo los tiempos, y
+  \texttt{red.py} con N15 sigue dando la utilidad 699,477.
+\end{enumerate}
+
 \newpage
 %=====================================================================
-\section{Limitaciones y trabajo futuro}
+\section{Limitaciones y trabajo futuro}\label{sec:limitaciones}
 %=====================================================================
 
 \begin{table}[htbp]
@@ -686,7 +1402,64 @@ Es válida como evidencia de ejecución, pero es ruidosa &
 Experimentación \\
 \bottomrule
 \end{tabularx}
-\caption{Limitaciones de la solución base y su tratamiento posterior.}
+\caption{Limitaciones de la solución base (primera entrega) y su tratamiento
+posterior. Las filas de fallos, externalidades de red y costos se abordan en
+las variantes de la sección~\ref{sec:variantes}.}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\small
+\renewcommand{\arraystretch}{1.2}
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{4.8cm}>{\raggedright\arraybackslash}X@{}}
+\toprule
+Limitación & Consecuencia \\
+\midrule
+Los exactos solo corren en instancias pequeñas: \texttt{costos.exacto} si
+$2^N\le2^{20}$, \texttt{grafo.exacto} si $\binom{B+N}{N}\le2\,000\,000$ y la
+fuerza bruta de la base si hay a lo sumo 300\,000 subconjuntos &
+Con N15 la variante 1 sí tiene óptimo (razón 0,9981 en
+\path{data/results/N15_v1.json}), pero la variante 3 con N15 ($B=30$) no. La
+heurística de competencia solo se compara con el óptimo en el control y en
+las pruebas pequeñas \\
+\addlinespace
+La búsqueda local se detiene en un óptimo local o tras $B$ iteraciones &
+En el modelo de competencia la heurística no tiene garantía; puede quedar por
+debajo del óptimo en instancias que no se probaron \\
+\addlinespace
+Las mediciones dependen de la máquina y de su carga &
+Los segundos, $c$ y las pendientes cambian entre corridas; lo comparable es la
+tendencia de \texttt{tiempo\_sobre\_T} y de las pendientes, no los valores
+absolutos \\
+\addlinespace
+En el reparto base el factor $\log k$ no se aprecia &
+En \path{data/mediciones/resumen.csv}, \texttt{base\_reparto} tiene pendiente
+medida 1,09 frente a 1,35 de $B\log k$: en el rango medido el tiempo crece
+casi como $B=2N$ (pendiente 1) \\
+\addlinespace
+La solución base optimiza ronda por ronda &
+Con $q=0$ elige los mismos cinco nodos en las tres rondas y agota sus $P_i$.
+Por eso en la variante 2 con $q$ pequeño la utilidad supera a la de $q=0$:
+en \path{data/results/N15_v2.json} la media uniforme es 699,48 con $q=0$,
+705,59 con $q=0{,}1$ y 708,09 con $q=0{,}2$, porque los fallos obligan a
+repartir entre otros nodos \\
+\addlinespace
+La variante 1 no tiene cupo $k$ ni rondas &
+Su resultado no se compara directamente con el de \texttt{red.py}: con N15
+elige 6 nodos, más que $k=5$ \\
+\addlinespace
+La variante 2 usa una sola $q$ para todos los nodos y fallos sin retorno &
+No modela probabilidades por nodo ni nodos que se recuperan \\
+\addlinespace
+La variante 3 es una sola ronda sin costos, cupo ni $P_i$ &
+No se combina con la selección ni con las rondas de la base \\
+\addlinespace
+\texttt{grafo.py} no rechaza tablas que no sean crecientes y cóncavas &
+Solo lo marca como \texttt{[FALLA]} en la verificación; el voraz y la
+heurística corren igual \\
+\bottomrule
+\end{tabularx}
+\caption{Limitaciones de los módulos de la segunda entrega.}
 \end{table}
 
 \newpage
@@ -710,6 +1483,9 @@ Experimentación \\
   Journal of the ACM 45(4), 1998.
   \item S. Khuller, A. Moss y J. Naor. \emph{The budgeted maximum coverage
   problem.} Information Processing Letters 70(1), 1999.
+  \item A. Krause y C. Guestrin. \emph{A note on the budgeted maximization of
+  submodular functions.} Technical Report CMU-CALD-05-103, Carnegie Mellon
+  University, 2005.
   \item M. Sviridenko. \emph{A note on maximizing a submodular set function
   subject to a knapsack constraint.} Operations Research Letters 32(1), 2004.
   \item R. M. Karp. \emph{Reducibility among combinatorial problems.} En

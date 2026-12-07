@@ -73,7 +73,36 @@ class Generador(unittest.TestCase):
             subprocess.run([sys.executable, os.path.join(RAIZ, "src", "grafo.py"),
                             os.path.join(RAIZ, "data", "control", "v3_competencia.json"),
                             "-o", os.path.join(tmp, "nueva")], check=True, capture_output=True)
-            self.assertTrue(os.path.exists(os.path.join(tmp, "nueva", "results", "v3_competencia.json")))
+            self.assertTrue(os.path.exists(os.path.join(tmp, "nueva", "results", "v3_competencia_v3.json")))
+
+    def test_cli_no_pisa_el_resultado_de_red(self):
+        """Con data/N15.json debe escribir N15_v3.json, no el N15.json de la primera entrega."""
+        with tempfile.TemporaryDirectory() as tmp:
+            for extra in ([], ["--modelo", "aditivo"]):
+                subprocess.run([sys.executable, os.path.join(RAIZ, "src", "grafo.py"),
+                                os.path.join(RAIZ, "data", "N15.json"), "--sin-exacto", "-o", tmp] + extra,
+                               check=True, capture_output=True)
+            self.assertEqual(sorted(os.listdir(os.path.join(tmp, "results"))),
+                             ["N15_aditivo_v3.json", "N15_v3.json"])
+
+
+class Entradas(unittest.TestCase):
+    def test_errores_claros(self):
+        base = {"parametros": {"presupuesto_ruido_por_ronda_B": 2}, "grafo": [],
+                "nodos": [{"id": "A", "utilidad": [0, 1]}]}
+        casos = [({"nodos": []}, "vacía"),
+                 ({"nodos": [{"id": "A", "utilidad": []}]}, "tabla de utilidad"),
+                 ({"parametros": {"presupuesto_ruido_por_ronda_B": -1}}, ">= 0")]
+        for cambio, texto in casos:
+            with self.assertRaisesRegex(ValueError, texto):
+                grafo.InstanciaGrafo({**base, **cambio})
+
+    def test_tabla_mas_corta_que_B_y_sin_aristas(self):
+        d = {"parametros": {"presupuesto_ruido_por_ronda_B": 5}, "grafo": [],
+             "nodos": [{"id": "A", "utilidad": [0, 3]}, {"id": "B", "utilidad": [0]}]}
+        r = grafo.resolver(grafo.InstanciaGrafo(d))
+        self.assertTrue(all(r["verificacion"].values()), r["verificacion"])
+        self.assertAlmostEqual(r["heuristica"]["utilidad"], 3)
 
 
 if __name__ == "__main__":

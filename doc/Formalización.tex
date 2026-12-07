@@ -15,6 +15,7 @@
 \usepackage{enumitem}
 \usepackage{hyperref}
 \hypersetup{colorlinks=true,linkcolor=blue,urlcolor=blue,citecolor=blue}
+\expandafter\def\expandafter\UrlBreaks\expandafter{\UrlBreaks\do\_\do\-}
 
 \theoremstyle{definition}
 \newtheorem{definicion}{Definición}[section]
@@ -39,7 +40,7 @@
 \affil{Análisis y Diseño de Algoritmos}
 \affil{Universidad de Caldas}
 
-\date{6 de noviembre de 2026}
+\date{6 de noviembre de 2026; actualizado el 6 de diciembre de 2026 (segunda entrega)}
 
 \begin{document}
 
@@ -48,7 +49,9 @@
 \begin{abstract}
 Este documento formaliza dos problemas del entrenamiento federado de un modelo de IA: cómo \textbf{repartir el presupuesto de ruido} entre los nodos y cómo \textbf{elegir los nodos participantes} en cada ronda. Varios nodos, cada uno dueño de sus datos, contribuyen a la vez al entrenamiento. Para proteger la privacidad de esos datos se les añade ruido, y eso obliga a repartir un presupuesto entre los nodos sin que los datos dejen de ser útiles para el aprendizaje.
 
-Para cada problema, y para sus variantes, se fijan la entrada y su tamaño, la salida y el objetivo. Además, se demuestra por reducción polinomial desde Cobertura Máxima que la selección de nodos es NP-difícil, y se describen la instancia concreta y la solución base que está en el repositorio. El análisis de eficiencia de los algoritmos y la validación experimental quedan para etapas posteriores.
+Para cada problema, y para sus variantes, se fijan la entrada y su tamaño, la salida y el objetivo. Además, se demuestra por reducción polinomial desde Cobertura Máxima que la selección de nodos es NP-difícil, y se describen la instancia concreta y la solución base que está en el repositorio.
+
+La segunda entrega agrega, para cada una de las tres variantes implementadas, el tamaño de la entrada, la deducción de su función de eficiencia $T(n)$ contando operaciones, la garantía citada o el contraejemplo que corresponde, y la medición de tiempos contrastada con $T(n)$ (Secciones~\ref{sec:convenciones} a~\ref{sec:medicion}).
 \end{abstract}
 
 \newpage
@@ -70,7 +73,8 @@ Los parámetros y variables que se usan a lo largo del documento son:
 \begin{description}[leftmargin=*,style=nextline]
   \item[$N$] número de nodos de la red.
   \item[$B$] presupuesto total de ruido a repartir en una ronda, en unidades
-  enteras.
+  enteras. En la variante~2 implementada (sección~\ref{sec:v2}), $B$ es el
+  presupuesto total de las $T$ rondas.
   \item[$B_t$] presupuesto disponible en la ronda $t$.
   \item[$P_i$] presupuesto total del nodo $i$ a lo largo de todas las rondas.
   \item[$x_i$] unidades de presupuesto asignadas al nodo $i$.
@@ -492,8 +496,10 @@ $k\le N$), recuperándose el Problema~\ref{prob:seleccion}.
 \begin{observacion}[Cota de aproximación]
 La cota clásica $(1-1/e)$ para el algoritmo voraz del Problema~\ref{prob:seleccion}
 no se aplica directamente a esta variante. La versión correcta para cobertura
-con presupuesto (\emph{budgeted maximum coverage}) debe citarse o demostrarse
-en la etapa correspondiente del proyecto.
+con presupuesto (\emph{budgeted maximum coverage}) es la cota
+$\tfrac12(1-1/e)$ de Khuller, Moss y Naor (1999), extendida a funciones
+monótonas y submodulares por Krause y Guestrin (2005); se cita y se aplica en
+el Teorema~\ref{teo:kmn}.
 \end{observacion}
 
 %=====================================================================
@@ -566,8 +572,9 @@ adicional.
 \begin{observacion}[Momento de la decisión]
 Se supone que el conjunto activo $A_t$ se observa antes de elegir $S_t$. Si los
 fallos ocurrieran después de la decisión, la política debería ser no
-anticipativa respecto de $A_t$ y el modelo cambiaría. Esta convención debe
-confirmarse con el enunciado del curso.
+anticipativa respecto de $A_t$ y el modelo cambiaría. Esta convención se
+adopta como decisión de modelado del equipo y es la que implementa la
+Variante~2 (Sección~\ref{sec:v2}).
 \end{observacion}
 
 \begin{observacion}[Esperanza versus peor caso]
@@ -644,6 +651,39 @@ la función de conjunto resultante $f_G(S)$ no es necesariamente submodular.
 La submodularidad debe imponerse como hipótesis o demostrarse para la
 instancia concreta; no se hereda automáticamente de las utilidades locales.
 \end{observacion}
+
+\subsection{Extensión: externalidades negativas}
+
+El Problema~\ref{prob:red} exige que $u_i$ sea creciente en cada coordenada, es
+decir, que el presupuesto de un vecino nunca perjudique al nodo $i$. Para
+modelar que los nodos vecinos compiten por la misma contribución se
+necesita retirar esa hipótesis.
+
+\begin{problema}\label{prob:red-neg} Reparto con externalidades de signo libre
+
+\textbf{Entrada, salida, factibilidad y objetivo.} Los del
+Problema~\ref{prob:red}, con una sola diferencia: cada
+$u_i:\Z_{\ge0}^{1+|N(i)|}\to\R_{\ge0}$ cumple $u_i(0,\dots,0)=0$, pero no se
+le exige monotonía ni concavidad en las coordenadas $x_{N(i)}$.
+
+\textbf{Tamaño de la entrada.} $n=N+|E|$; $B$ se reporta aparte.
+\end{problema}
+
+\begin{ejemplo}[Modelo de competencia]\label{ej:competencia}
+Dada una utilidad propia $v_i:\Z_{\ge0}\to\R_{\ge0}$ creciente y cóncava, con
+$v_i(0)=0$, y una intensidad $\gamma\ge0$, se define
+\[
+  u_i(x_i,x_{N(i)})
+  =
+  v_i\Bigl(\max\Bigl\{0,\;x_i-\gamma\sum_{j\in N(i)}w_{ij}x_j\Bigr\}\Bigr),
+\]
+donde $v_i$ se extiende a los reales por interpolación lineal entre enteros
+consecutivos. Esta $u_i$ es no creciente en cada $x_j$ con $j\in N(i)$, así que
+no cumple la hipótesis de monotonía del Problema~\ref{prob:red}. Tampoco es
+cóncava en $x_i$: vale $0$ mientras $x_i\le\gamma\sum_j w_{ij}x_j$ y crece
+después, de modo que su ganancia marginal puede aumentar. Es una instancia del
+Problema~\ref{prob:red-neg}.
+\end{ejemplo}
 
 %=====================================================================
 \section{Problema integrado}
@@ -792,7 +832,11 @@ $\max_\pi\mathbb{E}\bigl[\sum_t f_t(S_t)+\sum_{i\in S_t}u_i^t(x_i^t,x_{N(i)}^t)\
   \item $T=1$: el Problema~\ref{prob:rondas} se reduce a una sola ronda.
 \end{itemize}
 
-\subsection{Decisiones de modelado por confirmar}
+\subsection{Decisiones de modelado}
+
+Las decisiones 1) a 6) se plantearon en la primera entrega. Para la segunda,
+el equipo las fijó como se indica en cada una y agregó las decisiones 7) a 10).
+Todas son decisiones propias del equipo, no definiciones del enunciado.
 
 \begin{enumerate}[leftmargin=*,label=\arabic*)]
   \item \textbf{Unidades de presupuesto.} Se asume que el presupuesto es
@@ -805,9 +849,12 @@ $\max_\pi\mathbb{E}\bigl[\sum_t f_t(S_t)+\sum_{i\in S_t}u_i^t(x_i^t,x_{N(i)}^t)\
   Observación~\ref{obs:representacion}.
   \item \textbf{Momento de los fallos.} Se asume que $A_t$ se observa antes de
   decidir en la ronda $t$. Si los fallos ocurren después, la política debe ser
-  no anticipativa y el análisis cambia.
+  no anticipativa y el análisis cambia. Decisión adoptada: $A_t$ se observa
+  antes de seleccionar.
   \item \textbf{Objetivo en varias rondas.} Se adopta la utilidad esperada.
   La alternativa de peor caso debe indicarse explícitamente si se prefiere.
+  Decisión adoptada: utilidad esperada, estimada con la media de $200$
+  trayectorias por valor de $q$.
   \item \textbf{Presupuesto entre rondas.} Se asume que cada nodo tiene un
   presupuesto total $P_i$ y que el presupuesto no gastado no se transfiere
   entre nodos. Si se permite transferencia, debe agregarse esa restricción al
@@ -815,8 +862,824 @@ $\max_\pi\mathbb{E}\bigl[\sum_t f_t(S_t)+\sum_{i\in S_t}u_i^t(x_i^t,x_{N(i)}^t)\
   \item \textbf{Interacciones de red.} La forma separable del
   Ejemplo~\ref{ej:red} preserva la concavidad. Si se usa una utilidad general
   $u_i(x_i,x_{N(i)})$, deben verificarse las hipótesis de concavidad y
-  submodularidad que requiera cada algoritmo.
+  submodularidad que requiera cada algoritmo. Decisión adoptada: se implementan
+  dos modelos, el aditivo (Ejemplo~\ref{ej:red} con $g_{ij}$ lineal) y el de
+  competencia (Ejemplo~\ref{ej:competencia}); véase la
+  Sección~\ref{sec:v3}.
+  \item \textbf{Variante 1 sin cupo.} La Variante~\ref{prob:costos} se
+  implementa tal como está formalizada: solo el presupuesto de participación
+  $C$, sin cupo $k$.
+  \item \textbf{Fallos de la Variante 2.} Se usa el proceso de fallos
+  absorbentes con $q_i=q$ para todo $i$. Los fallos se sortean entre rondas:
+  en la ronda $1$ todos los nodos están activos ($A_1=V$).
+  \item \textbf{Presupuesto de la Variante 2.} $B$ es el presupuesto total de
+  ruido para las $T$ rondas (en el caso N15, $B=T\cdot30=90$). Cada política
+  fija un gasto planeado $b_t$; lo que no se gasta en una ronda pasa a la
+  siguiente.
+  \item \textbf{Utilidades por tabla.} En la Variante~3 una utilidad propia
+  puede darse como tabla $(v_i(0),v_i(1),\dots)$; entre enteros se interpola
+  linealmente y después del último valor se mantiene constante.
 \end{enumerate}
+
+%=====================================================================
+\section{Segunda entrega: convenciones del análisis}\label{sec:convenciones}
+%=====================================================================
+
+Esta sección y las cuatro siguientes corresponden a la segunda entrega. Las
+secciones anteriores son la formalización de la primera entrega y se
+conservan; solo se actualizaron las observaciones y decisiones que quedaban por
+confirmar y se agregó el Problema~\ref{prob:red-neg}, que extiende la
+Variante~3 al modelo de competencia. Cada variante tiene su sección, con el tamaño de la entrada, la
+deducción de $T(n)$, la garantía o el contraejemplo, los casos de control y la
+medición. La implementación está en \path{src/costos.py} (Variante~1),
+\path{src/fallas.py} (Variante~2) y \path{src/grafo.py} (Variante~3); la
+solución base de la primera entrega (\path{src/red.py}) sigue ejecutándose y
+las Variantes~1 y~2 reutilizan sus funciones.
+
+\subsection{Conteo de operaciones}
+
+Se cuenta como una operación elemental cada suma, resta, producto, división,
+comparación, asignación, acceso a una lista o a un diccionario (de costo
+constante esperado en Python) y cada llamada a $\ln$ o al generador
+aleatorio. Para deducir $T(n)$ se cuenta, línea por línea, cuántas operaciones
+cuesta una ejecución de la línea y cuántas veces se ejecuta.
+
+\begin{definicion}[Costo de una ganancia marginal]\label{def:tau}
+Se denota por $\tau$ el número de operaciones de una ganancia marginal
+$f(S\cup\{i\})-f(S)$. Con la $f$ del Supuesto~\ref{sup:explicito} y el vector
+$\mu_S$ mantenido, la ganancia es $\sum_{j}a_j\,\mu_S(j)\,w_{ij}$: $N$ términos
+de dos productos y una suma, luego $\tau=3N=O(N)$. Actualizar $\mu_S$ al
+agregar un nodo cuesta $2N$ operaciones, y evaluar $f(S)$ desde cero cuesta
+$(2|S|+3)N$.
+\end{definicion}
+
+El enunciado general expresa el costo del voraz de selección como $O(N\cdot k)$
+\emph{evaluaciones} de $f$. Como cada evaluación cuesta $\tau=O(N)$
+operaciones, en operaciones ese costo es $O(k\cdot N\cdot\tau)=O(k\,N^2)$. Las
+funciones de eficiencia de este informe cuentan operaciones, no evaluaciones.
+
+\subsection{Método de medición}
+
+Las instancias se generan con \path{src/generador.py} y semilla $2026$. Los
+rangos imitan el caso N15: $a_i\in[7{,}5;\,12{,}5]$ con un decimal,
+$c_i\in\{2,\dots,7\}$, $P_i=6T$, $w_{ij}\in\{0{,}20;\,0{,}25;\dots;\,0{,}80\}$,
+$k=\max(1,\lfloor N/3\rfloor)$, $B=2N$ y $C=\operatorname{round}(4{,}8\,k)$. Cada
+arista existe con probabilidad igual a la densidad ($1$ por defecto, $0{,}3$ en
+la Variante~3).
+
+\path{src/medir.py} mide cada pieza en cinco tamaños: $N\in\{20,40,80,160,320\}$
+para la solución base y las Variantes~1 y~2, y $N\in\{15,30,60,120,240\}$ para
+la Variante~3. Una llamada corta se repite hasta sumar al menos $50$~ms y se
+divide entre el número de repeticiones; el tiempo reportado es la mediana de
+$5$ mediciones. Para cada tamaño se calcula $T(n)$ con los conteos reales de la
+corrida (número de pasos del voraz, número de aristas, iteraciones de la
+búsqueda local) y el cociente $\text{tiempo}/T(n)$. La constante $c$ es la
+mediana de esos cocientes, y la gráfica log-log muestra el tiempo medido junto
+a la curva $c\cdot T(n)$. Si el cociente se mantiene estable al crecer $N$, el
+crecimiento medido es el que predice $T(n)$. Como resumen se reporta la
+pendiente entre el primer y el último tamaño,
+\[
+  \text{pendiente}=\frac{\ln\bigl(y(N_5)/y(N_1)\bigr)}{\ln(N_5/N_1)},
+\]
+calculada para el tiempo medido y para $T(n)$. Todos los valores de las tablas
+de medición salen de \path{data/mediciones/<pieza>.csv} y de
+\path{data/mediciones/resumen.csv}; los comandos de cada caso de control
+están en el \texttt{README.md}.
+
+%=====================================================================
+\section{Variante 1 implementada: costos de participación}\label{sec:v1}
+%=====================================================================
+
+\subsection{Tamaño de la entrada}
+
+Se resuelve el Problema~\ref{prob:costos} tal como está formalizado: solo el
+presupuesto de participación $C$, sin cupo $k$. La entrada son $N$ coeficientes
+$a_i$, $N$ costos $c_i$, la matriz $(w_{ij})$ de $N\times N$ números (en el
+caso G2, $m=N$) y el entero $C$. El tamaño es $n=N$
+(Definición~\ref{def:n}); $C$ se reporta aparte.
+
+\subsection{Algoritmo}
+
+\texttt{costos.py} entrega el mejor de dos candidatos:
+\begin{enumerate}[leftmargin=*,label=(\alph*)]
+  \item \emph{Voraz por razón.} Empieza con $S=\emptyset$ y costo $0$. En cada
+  paso descarta los nodos que ya no caben ($\text{costo}+c_i>C$) y, entre los
+  que quedan, agrega el de mayor razón $\bigl(f(S\cup\{i\})-f(S)\bigr)/c_i$; los
+  empates se rompen por menor índice. Termina cuando no queda ningún nodo que
+  quepa.
+  \item \emph{Mejor nodo individual.} $v^\ast=\argmax\{f(\{i\}):c_i\le C\}$.
+\end{enumerate}
+El resultado es el de mayor $f$ entre $S_{\mathrm{raz}}$ y $\{v^\ast\}$.
+
+\begin{lema}[Descartar en cuanto no cabe]\label{lem:descarte}
+El conjunto $S_{\mathrm{raz}}$ que produce (a) es el mismo que produce el voraz
+de Khuller, Moss y Naor (1999), que recorre los nodos en orden de razón y salta
+el elegido si no cabe.
+\end{lema}
+
+\begin{proof}
+El costo acumulado solo crece, así que un nodo que no cabe en un paso no cabe
+en ningún paso posterior. En el voraz de Khuller, Moss y Naor, ese nodo puede
+ser el de mayor razón en algún momento, pero entonces se descarta sin agregarse
+y sin modificar $S$ ni el costo. Por tanto, en ambos algoritmos el siguiente
+nodo agregado es el de mayor razón entre los que caben, con el mismo desempate,
+y por inducción sobre los pasos los dos conjuntos coinciden.
+\end{proof}
+
+La prueba \path{test_descartar_temprano_equivale_a_kmn} de
+\path{tests/test_costos.py} implementa el recorrido de Khuller, Moss y Naor y
+confirma la igualdad en $40$ instancias aleatorias con $N=10$.
+
+\subsection{Deducción de $T(n)$}
+
+Sea $s=|S_{\mathrm{raz}}|$ el número de pasos del voraz por razón. El bucle
+principal se ejecuta $s+1$ veces: $s$ iteraciones agregan un nodo y la última
+encuentra vacía la lista de nodos que caben. En la iteración $r$ hay a lo sumo
+$N$ nodos activos.
+
+\begin{table}[htbp]
+\centering
+\small
+\begin{tabularx}{\textwidth}{@{}Xll@{}}
+\toprule
+Paso & Operaciones por ejecución & Ejecuciones \\
+\midrule
+Inicializar $\mu$ y la lista de activos & $2N$ & $1$ \\
+Separar los que caben de los que no & $\le 4N$ & $s+1$ \\
+Ganancia marginal de cada activo & $\le N\tau=3N^2$ & $s$ \\
+Elegir la mayor razón (una división y una comparación por activo) & $\le 2N$ & $s$ \\
+Quitar el elegido de la lista y agregarlo a $S$ & $\le N+2$ & $s$ \\
+Actualizar $\mu$ & $2N$ & $s$ \\
+Mejor individual: $f(\{i\})$ para cada $i$ con $c_i\le C$ & $\le 5N$ & $N$ \\
+Mejor individual: máximo & $\le 2N$ & $1$ \\
+Evaluar $f(S_{\mathrm{raz}})$ y $f(\{v^\ast\})$ & $(2s+3)N+5N$ & $1$ \\
+\bottomrule
+\end{tabularx}
+\caption{Conteo de operaciones de la Variante~1.}
+\label{tab:tn-v1}
+\end{table}
+
+Sumando la Tabla~\ref{tab:tn-v1},
+\[
+  T_1(N)\;\le\;2N+4N(s+1)+s\bigl(3N^2+5N+2\bigr)+5N^2+2N+(2s+8)N
+  \;=\;3sN^2+5N^2+O\bigl((s+1)N\bigr),
+\]
+de donde
+\[
+  T_1(N)=O\bigl((s+1)\,N^2\bigr)=O\bigl((s+1)\,N\,\tau\bigr).
+\]
+Como $s\le\min\{N,\lfloor C/\min_i c_i\rfloor\}$, en el peor caso
+$T_1(N)=O(N^3)$. En las instancias generadas $s$ crece proporcional a $N$
+(de $10$ pasos con $N=20$ a $166$ con $N=320$, Tabla~\ref{tab:med-v1}), así que
+allí se espera un crecimiento cúbico.
+
+La enumeración exacta que se usa para verificar recorre a lo sumo $2^N$ hojas,
+con poda por costo, y evalúa $f(S)$ en cada una con $O(|S|\,N)\subseteq O(N^2)$
+operaciones: $O(2^N N^2)$. Solo se ejecuta si $2^N\le2^{20}$.
+
+\subsection{Garantía citada}
+
+\begin{teorema}[Khuller, Moss y Naor, 1999; Krause y Guestrin, 2005]\label{teo:kmn}
+Sea $f:2^V\to\R_{\ge0}$ monótona y submodular con $f(\emptyset)=0$, sean
+$c_i>0$ los costos y $C$ el presupuesto, y sea $S^\ast$ un óptimo del
+Problema~\ref{prob:costos}. Si $S_{\mathrm{raz}}$ es el resultado del voraz por
+razón y $v^\ast$ el mejor nodo individual, entonces
+\[
+  \max\bigl\{f(S_{\mathrm{raz}}),\,f(\{v^\ast\})\bigr\}
+  \;\ge\;\tfrac12\Bigl(1-\frac1e\Bigr)f(S^\ast)\;\approx\;0{,}3161\,f(S^\ast).
+\]
+\end{teorema}
+
+Khuller, Moss y Naor (1999, \emph{The budgeted maximum coverage problem},
+Information Processing Letters) lo demuestran para cobertura máxima con
+presupuesto. Krause y Guestrin (2005, \emph{A note on the budgeted maximization
+of submodular functions}, informe técnico de Carnegie Mellon University) prueban
+la misma cota para cualquier $f$ monótona y submodular. Aquí se cita el
+resultado; no se redemuestra.
+
+\emph{Aplicación.} La $f$ del Supuesto~\ref{sup:explicito} es no negativa,
+monótona y submodular con $f(\emptyset)=0$
+(Proposición~\ref{prop:propiedades}), y los costos del caso son positivos.
+Por el Lema~\ref{lem:descarte}, el voraz implementado es el del teorema. Luego
+la cota vale para \texttt{costos.py}. La cota $(1-1/e)$ de Nemhauser, Wolsey y
+Fisher (1978) no se aplica porque supone cupo de cardinalidad, no presupuesto
+con costos distintos.
+
+\begin{observacion}[Ninguno de los dos candidatos basta solo]
+Con dos nodos sin aristas ($f(\{i\})=a_i$), A con ganancia $2$ y costo $1$, B
+con ganancia $M$ y costo $M$, y $C=M>2$: el voraz por razón toma A (razón $2$
+contra $1$) y después B ya no cabe, así que obtiene $2$ frente al óptimo $M$; la
+razón $2/M$ tiende a $0$. Al revés, con $N$ nodos sin aristas de ganancia y
+costo $1$ y $C=N$, el mejor individual obtiene $1$ frente a $N$. El máximo de
+los dos es lo que da la garantía.
+\end{observacion}
+
+\subsection{Casos de control y caso N15}
+
+\begin{itemize}[leftmargin=*]
+  \item \emph{Control} (\path{data/control/v1_razon_vs_individual.json}, el
+  caso anterior con $M=10$): el voraz por razón da $\{A\}$ con $f=2$; el mejor
+  individual es $\{B\}$ con $f=10$, que coincide con el óptimo exacto
+  (\path{data/results/v1_razon_vs_individual_v1.json}).
+  \item \emph{Caso N15 sin cupo} (\path{data/results/N15_v1.json}), $C=24$:
+  el voraz por razón elige N05, N09, N14, N11, N15, N01 (costo $21$) con
+  $f=145{,}9911$; el mejor individual es N11 con $f=103{,}4900$; el óptimo
+  exacto es $\{\text{N05, N09, N11, N12, N14, N15}\}$ con $f^\ast=146{,}2714$.
+  La razón es $0{,}9981\ge0{,}3161$. Con cupo $k=5$, la solución base obtenía
+  $145{,}5795$ (\path{data/trace/N15_2026-11-07-03-50-33.txt}); sin cupo
+  cabe un sexto nodo.
+  \item \emph{Pruebas aleatorias}: \path{test_factible_y_cota_en_instancias_pequenas}
+  comprueba factibilidad y la cota contra el exacto en $40$ instancias con
+  $N\in\{4,\dots,12\}$.
+\end{itemize}
+
+\subsection{Medición}
+
+\begin{table}[htbp]
+\centering
+\small
+\begin{tabular}{@{}rrrrrr@{}}
+\toprule
+$N$ & $C$ & $s$ & tiempo (ms) & $T(n)=(s+1)N^2$ & tiempo$/T(n)$ (s) \\
+\midrule
+20  & 29  & 10  & $0{,}389$ & $4\,400$      & $8{,}85\times10^{-8}$ \\
+40  & 62  & 20  & $2{,}43$  & $33\,600$     & $7{,}22\times10^{-8}$ \\
+80  & 125 & 39  & $15{,}8$  & $256\,000$    & $6{,}19\times10^{-8}$ \\
+160 & 254 & 82  & $118{,}9$ & $2\,124\,800$ & $5{,}60\times10^{-8}$ \\
+320 & 509 & 166 & $956{,}5$ & $17\,100\,800$& $5{,}59\times10^{-8}$ \\
+\bottomrule
+\end{tabular}
+\caption{Medición de la Variante~1 (\texttt{data/mediciones/v1\_costos.csv}).}
+\label{tab:med-v1}
+\end{table}
+
+La constante es $c=6{,}19\times10^{-8}$~s. La pendiente medida es $2{,}82$ y la
+de $T(n)$ es $2{,}98$ (Figura~\ref{fig:v1}). El cociente baja de
+$8{,}85\times10^{-8}$ a $5{,}59\times10^{-8}$ entre $N=20$ y $N=160$ y luego se
+estabiliza: en tamaños pequeños pesa más el costo fijo de cada llamada (crear
+listas y diccionarios), que $T(n)$ no cuenta. Desde $N=160$ el crecimiento es el
+cúbico que predice $T(n)$.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.62\textwidth]{figuras/v1_costos.png}
+\caption{Variante~1: tiempo medido y $c\cdot T(n)$ en escala log-log.}
+\label{fig:v1}
+\end{figure}
+
+%=====================================================================
+\section{Variante 2 implementada: $T$ rondas con fallos}\label{sec:v2}
+%=====================================================================
+
+\subsection{Modelo implementado y tamaño de la entrada}
+
+\texttt{fallas.py} resuelve una instancia del Problema~\ref{prob:rondas} con las
+restricciones del caso G2 (cupo $k$, presupuesto de participación $C$ y topes
+$P_i$), $f_t=f$ y $u_i^t=u_i$. Las decisiones de modelado son las 3), 4), 8) y
+9) de la sección anterior: fallos absorbentes con $q_i=q$, sorteados entre
+rondas ($A_1=V$); $A_t$ se observa antes de seleccionar; $B$ es el presupuesto
+total de ruido para las $T$ rondas. En la ronda $t$ se seleccionan $S_t$ entre
+los activos con presupuesto propio, con el voraz de la solución base, y se
+reparte con el voraz de montículo el presupuesto disponible
+$b_t+r_{t-1}$, donde $r_{t-1}$ es lo que no se gastó antes ($r_0=0$).
+
+Las dos políticas de gasto planeado son
+\[
+  \text{uniforme: } b_t=\Bigl\lfloor\frac{B}{T}\Bigr\rfloor,
+  \qquad
+  \text{concentrada: } b_t=\Bigl\lfloor\frac{B\,(T-t+1)}{T(T+1)/2}\Bigr\rfloor,
+\]
+y en ambas la última ronda recibe lo que queda: $b_T=B-\sum_{t<T}b_t$. Para
+comparar, en cada repetición las dos políticas se simulan sobre la misma
+trayectoria de fallos.
+
+El tamaño de la entrada es $n=N$. Se reportan aparte $T$, $B$, $k$, $C$, $q$ y
+el número de repeticiones $R$.
+
+\subsection{Deducción de $T(n)$ de una simulación}
+
+Sea $\tau=3N$ (Definición~\ref{def:tau}) y sea $g_t$ el presupuesto gastado en
+la ronda $t$, con $\sum_t g_t\le B$. Una simulación con una política recorre
+$T$ rondas. La trayectoria se sortea aparte (una vez por repetición, para las
+dos políticas).
+
+\begin{table}[htbp]
+\centering
+\small
+\begin{tabularx}{\textwidth}{@{}Xll@{}}
+\toprule
+Paso & Operaciones por ejecución & Ejecuciones \\
+\midrule
+Plan $b_1,\dots,b_T$ & $O(T)$ & $1$ \\
+Elegibles: activos con presupuesto propio & $\le 2N$ & $T$ \\
+Voraz de selección (dos modos): por paso, $\le N$ candidatos, cada uno con la
+prueba $i\in S$ ($\le k$), la prueba de costo y una ganancia ($\tau$) & $\le N(k+\tau+4)+4N$ & $\le 2k$ por ronda \\
+Elegir el modo de mayor $f(S)$ & $2(2k+3)N$ & $T$ \\
+Reparto: construir el montículo & $O(k)$ & $T$ \\
+Reparto: sacar y reinsertar una unidad & $O(\log k)$ & $\le g_t+1$ en la ronda $t$ \\
+Actualizar topes, $f(S_t)$ y utilidad & $O(kN)$ & $T$ \\
+\midrule
+Sorteo de la trayectoria (fuera de la simulación) & $2N$ más ordenar $A_t$ & $T$ \\
+\bottomrule
+\end{tabularx}
+\caption{Conteo de operaciones de una simulación de la Variante~2.}
+\label{tab:tn-v2}
+\end{table}
+
+Sumando la Tabla~\ref{tab:tn-v2}, una ronda cuesta
+$2k\bigl(N(k+\tau+4)+4N\bigr)+O(kN)+2N=O(N\,k\,\tau+N)$, porque $k\le N<\tau$.
+Las unidades del reparto suman a lo sumo $\sum_t(g_t+1)\le B+T$ operaciones de
+montículo. Por tanto
+\[
+  T_2(N)=O\bigl(T\,(N\,k\,\tau+N)+B\log k\bigr)
+  =O\bigl(T\,k\,N^2+B\log k\bigr),
+\]
+donde el término $T\log k$ quedó absorbido en $T\,N\,k\,\tau$. La guía escribe
+$O\bigl(T(Nk\tau+N+B\log N)\bigr)$; como $k\le N$, $\log k\le\log N$, y la
+cota deducida implica la de la guía. El sorteo de la trayectoria cuesta
+$O(T\,N\log N)$ porque el código ordena cada $A_t$; también queda dominado por
+$T\,k\,N^2$. La comparación completa repite lo anterior para $|Q|$ valores de
+$q$, $R$ trayectorias y dos políticas:
+$O\bigl(|Q|\,R\,(T\,k\,N^2+B\log k)\bigr)$.
+
+\subsection{Comparación de políticas en el caso N15}
+
+Caso N15 con $T=3$, $k=5$, $C=24$, $B=90$, $R=200$ y semilla $2026$
+(\path{data/results/N15_v2.json}). Con $B=90$ y $T=3$, la política uniforme
+planea $(30,30,30)$ y la concentrada $(45,30,15)$.
+
+\begin{table}[htbp]
+\centering
+\small
+\begin{tabular}{@{}rrrrrrr@{}}
+\toprule
+& \multicolumn{2}{c}{Utilidad total (media $\pm$ desv.)} & \multicolumn{2}{c}{Gana en} & \multicolumn{2}{c}{Sin gastar (media)} \\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(l){6-7}
+$q$ & uniforme & concentrada & unif. & conc. & unif. & conc. \\
+\midrule
+$0$      & $699{,}48\pm0{,}00$  & $684{,}04\pm0{,}00$ & 200 & 0   & $0$     & $0$ \\
+$0{,}1$  & $705{,}59\pm7{,}46$  & $691{,}77\pm8{,}12$ & 200 & 0   & $0$     & $0$ \\
+$0{,}2$  & $708{,}09\pm8{,}16$  & $695{,}59\pm8{,}01$ & 200 & 0   & $0$     & $0$ \\
+$0{,}3$  & $706{,}11\pm14{,}70$ & $694{,}86\pm12{,}15$& 197 & 3   & $0{,}14$ & $0{,}03$ \\
+$0{,}5$  & $671{,}19\pm46{,}41$ & $667{,}46\pm39{,}82$& 144 & 56  & $3{,}42$ & $1{,}02$ \\
+$0{,}8$  & $468{,}77\pm100{,}32$& $479{,}66\pm98{,}00$& 9   & 191 & $28{,}50$& $15{,}21$ \\
+$1$      & $234{,}14\pm0{,}00$  & $250{,}36\pm0{,}00$ & 0   & 200 & $60$    & $45$ \\
+\bottomrule
+\end{tabular}
+\caption{Variante~2 en el caso N15: $200$ trayectorias por valor de $q$; ``gana
+en'' cuenta las trayectorias en que cada política obtiene más utilidad.}
+\label{tab:v2}
+\end{table}
+
+La política uniforme gana en casi todas las trayectorias con $q\le0{,}3$; con
+$q=0{,}5$ su media es mayor pero gana solo en $144$ de $200$; la concentrada
+gana con $q\ge0{,}8$. La tabla completa también está en
+\path{data/trace/N15_v2_2026-12-07-00-07-27.txt}, junto con una trayectoria
+de ejemplo ($q=0{,}3$) con la traza de cada ronda.
+
+\subsection{Contraejemplo: ninguna política domina}
+
+\begin{lema}[Concavidad del valor del reparto]\label{lem:R-concava}
+Para un conjunto $S$ y topes fijos, sea $R(b)$ la utilidad que obtiene el voraz
+de reparto con $b$ unidades. Entonces $R$ es no decreciente y cóncava en
+sentido discreto.
+\end{lema}
+
+\begin{proof}
+El voraz es óptimo para el reparto separable y cóncavo
+(Lema~\ref{lem:voraz-separable}, en la sección siguiente; los topes $P_i$ se
+modelan haciendo $\Delta_i(l)=0$ para $l$ mayor que el tope). Con $b$ unidades
+toma los $b$ mayores incrementos, así que $R(b)-R(b-1)$ es el $b$-ésimo mayor
+incremento, que es no negativo y no crece con $b$.
+\end{proof}
+
+\begin{proposicion}[Ninguna política domina]\label{prop:politicas}
+Existen instancias en las que la política uniforme obtiene más utilidad que la
+concentrada, y otras en las que ocurre lo contrario. En el caso N15 lo primero
+ocurre con $q=0$ y lo segundo con $q=1$.
+\end{proposicion}
+
+\begin{proof}
+\emph{Caso $q=1$.} La ronda $1$ empieza con todos los nodos activos y cada uno
+falla antes de la ronda $2$ con probabilidad $1$; luego $A_2=A_3=\emptyset$ y
+solo cuenta la ronda $1$. La selección $S_1$ no depende del presupuesto de
+ruido, así que es la misma para las dos políticas, y la utilidad es
+$f(S_1)+R(b_1)$. La uniforme dispone de $b_1=30$ y la concentrada de $b_1=45$;
+como $R$ es no decreciente, la concentrada obtiene al menos lo mismo. En N15,
+$250{,}3582$ contra $234{,}1435$, y quedan sin gastar $45$ y $60$ unidades,
+respectivamente. La diferencia, $16{,}21$, es la del reparto de la ronda $1$:
+$104{,}7786$ con $45$ unidades contra $88{,}5640$ con $30$ (ronda $1$ de la
+trayectoria de ejemplo de la traza, que no depende de $q$ porque $A_1=V$).
+
+\emph{Caso $q=0$.} No hay fallos. Si se ignoran los topes $P_i$ y el conjunto
+$S$ es el mismo en las tres rondas, la utilidad es
+$3f(S)+R(b_1)+R(b_2)+R(b_3)$ con $b_1+b_2+b_3=90$. Pasar una unidad de una
+ronda con $b$ unidades a otra con $b'\ge b$ cambia la suma en
+$R(b'+1)-R(b')-\bigl(R(b)-R(b-1)\bigr)\le0$ por el Lema~\ref{lem:R-concava}.
+El plan $(45,30,15)$ se obtiene de $(30,30,30)$ con $15$ de esos movimientos,
+así que no puede superar al uniforme. Con los topes $P_i=18$ las rondas quedan
+acopladas y el argumento no es una prueba para N15, pero el dato lo confirma:
+$699{,}4772$ contra $684{,}0414$. Como con $q=0$ no hay azar, las $200$
+trayectorias dan el mismo valor.
+\end{proof}
+
+\begin{observacion}[La solución base no es óptima para el total]
+Con $q=0$ la política uniforme reproduce exactamente la solución base:
+$699{,}4772$ (la prueba \path{test_q0_uniforme_coincide_con_la_solucion_base}
+lo comprueba). Con $q\in\{0{,}1;\,0{,}2;\,0{,}3\}$ la media es mayor ($705{,}59$,
+$708{,}09$ y $706{,}11$). La causa está en la ronda $3$: con $q=0$ se repite el
+mismo conjunto, cuyos nodos ya gastaron entre $10$ y $14$ de sus $18$ unidades,
+y el reparto queda limitado por los topes ($85{,}6108$, contra $88{,}5640$ en las rondas $1$
+y $2$; \path{data/trace/N15_2026-11-07-03-50-33.txt}). Con fallos, el voraz
+debe elegir otros nodos con su presupuesto propio intacto; en la trayectoria de
+ejemplo con $q=0{,}3$ el reparto de la ronda $3$ vale $93{,}4461$.
+
+Esto no contradice el modelo. Con $q=0$ una política aleatorizada puede sortear
+por su cuenta los mismos fallos y no usar los nodos ``caídos'', así que el
+óptimo esperado con $q=0$ es al menos el de cualquier $q>0$. Que la política
+base obtenga más con $q=0{,}2$ que con $q=0$ (diferencia $8{,}61$, frente a un
+error estándar de la media de $8{,}16/\sqrt{200}\approx0{,}58$) muestra que con
+$q=0$ queda por debajo del óptimo del objetivo acumulado. Es la limitación ya
+señalada en la observación sobre el alcance de la solución base: decide ronda
+por ronda.
+\end{observacion}
+
+\subsection{Medición}
+
+Se mide una simulación con la política uniforme y $q=0{,}2$, con
+$B=T\cdot2N$ y $T=3$. El $T(n)$ que usa \texttt{medir.py} es
+$p\,N^2+T\,N+B\log_2k$, donde $p$ es la suma, sobre las rondas, del mayor
+número de pasos de los dos modos del voraz de selección.
+
+\begin{table}[htbp]
+\centering
+\small
+\begin{tabular}{@{}rrrrrr@{}}
+\toprule
+$N$ & $B$ & $p$ & tiempo (ms) & $T(n)$ & tiempo$/T(n)$ (s) \\
+\midrule
+20  & 120  & 18  & $1{,}63$    & $7\,570$       & $2{,}15\times10^{-7}$ \\
+40  & 240  & 39  & $9{,}44$    & $63\,408$      & $1{,}49\times10^{-7}$ \\
+80  & 480  & 78  & $58{,}7$    & $501\,696$     & $1{,}17\times10^{-7}$ \\
+160 & 960  & 159 & $491{,}5$   & $4\,076\,379$  & $1{,}21\times10^{-7}$ \\
+320 & 1920 & 318 & $3\,822{,}9$& $32\,577\,078$ & $1{,}17\times10^{-7}$ \\
+\bottomrule
+\end{tabular}
+\caption{Medición de la Variante~2 (\texttt{data/mediciones/v2\_fallas.csv}).}
+\label{tab:med-v2}
+\end{table}
+
+La constante es $c=1{,}21\times10^{-7}$~s, la pendiente medida $2{,}80$ y la de
+$T(n)$ $3{,}02$ (Figura~\ref{fig:v2}). Desde $N=80$ el cociente se mantiene
+entre $1{,}17\times10^{-7}$ y $1{,}21\times10^{-7}$; la diferencia de pendiente
+viene, como en la Variante~1, del costo fijo por llamada en $N=20$ y $N=40$. El
+término $B\log k$ no se distingue: con $B=6N$ es lineal y queda dominado por
+$k\,N^2$.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.62\textwidth]{figuras/v2_fallas.png}
+\caption{Variante~2: tiempo medido y $c\cdot T(n)$ en escala log-log.}
+\label{fig:v2}
+\end{figure}
+
+%=====================================================================
+\section{Variante 3 implementada: interacciones en la red}\label{sec:v3}
+%=====================================================================
+
+\subsection{Modelos implementados y tamaño de la entrada}
+
+\texttt{grafo.py} reparte $B$ unidades enteras entre $N$ nodos unidos por un
+grafo no dirigido $G=(V,E)$ con pesos simétricos $w_{ij}$. Cada nodo tiene una
+utilidad propia $v_i$ creciente y cóncava con $v_i(0)=0$, dada como
+$a_i\ln(1+x)$ o como tabla (decisión 10). Con la carga de vecinos
+$s_i(x)=\sum_{j\in N(i)}w_{ij}x_j$ y una intensidad $\gamma\ge0$, se
+implementan dos modelos:
+\[
+  \text{aditivo: } U_i(x)=v_i(x_i)+\gamma\,s_i(x),
+  \qquad
+  \text{competencia: } U_i(x)=v_i\bigl(\max\{0,\;x_i-\gamma\,s_i(x)\}\bigr),
+\]
+y se maximiza $U(x)=\sum_iU_i(x)$ con $\sum_ix_i\le B$. El aditivo es el
+Ejemplo~\ref{ej:red} con $g_{ij}(x)=x$; el de competencia es el
+Ejemplo~\ref{ej:competencia}, instancia del Problema~\ref{prob:red-neg}.
+
+Se descartó un modelo bilineal $\sum_iv_i(x_i)-\gamma\,x_Ax_B$ porque no
+reproduce el control de la guía: con los datos del control su óptimo es
+$(1,1)$ con utilidad $10$, no $(0,2)$ con $9$.
+
+El tamaño de la entrada es $n=N+|E|$ (Definición~\ref{def:n}); $B$ y $\gamma$
+se reportan aparte. Si las utilidades se dan por tabla, cada tabla tiene hasta
+$B+1$ valores.
+
+\subsection{Algoritmos}
+
+\begin{enumerate}[leftmargin=*,label=(\alph*)]
+  \item \emph{Voraz} (el de la Parte~1): entrega cada unidad al nodo $j$ de
+  mayor $U(x+e_j)-U(x)$, con desempate por menor índice, y se detiene si
+  ninguna ganancia es positiva. La ganancia se calcula solo sobre $j$ y sus
+  vecinos, con la carga $s$ mantenida de forma incremental.
+  \item \emph{Concentrar}: evalúa $x=B\,e_i$ para cada $i$ y se queda con el
+  mejor.
+  \item \emph{Heurística}: parte del mejor entre voraz y concentrar y aplica
+  búsqueda local. En cada iteración prueba mover una unidad de $i$ a $j$,
+  agregar una unidad (si sobra presupuesto) o quitar una, y aplica el mejor
+  movimiento que mejore. Para cuando ninguno mejora o tras $B$ iteraciones.
+  \item \emph{Exacto}: enumera todos los $x$ con $\sum_ix_i\le B$; solo para
+  verificar.
+\end{enumerate}
+
+\subsection{Modelo aditivo: el voraz es óptimo}
+
+\begin{lema}[Voraz exacto para el reparto separable]\label{lem:voraz-separable}
+Sean $h_1,\dots,h_N:\Z_{\ge0}\to\R$ cóncavas en sentido discreto con
+$h_j(0)=0$, y sea el problema $\max\sum_jh_j(x_j)$ con $\sum_jx_j\le B$,
+$x\in\Z_{\ge0}^N$. El voraz que en cada paso suma una unidad al $j$ de mayor
+$\Delta_j(x_j+1)=h_j(x_j+1)-h_j(x_j)$ y se detiene tras $B$ pasos o cuando esa
+ganancia no es positiva, es óptimo.
+\end{lema}
+
+\begin{proof}
+Sea $M$ el multiconjunto de los pares $(j,l)$ con $l\ge1$, con valor
+$\Delta_j(l)$. Un vector $x$ corresponde al conjunto
+$P(x)=\{(j,l):1\le l\le x_j\}$, de tamaño $\sum_jx_j$, y por suma telescópica
+$\sum_jh_j(x_j)=\sum_{(j,l)\in P(x)}\Delta_j(l)$.
+
+Sea $G_r$ el conjunto de pares que tomó el voraz tras $r$ pasos. Se prueba por
+inducción que todo par de $G_r$ vale al menos lo que cualquier par de
+$M\setminus G_r$. Para $r=0$ es inmediato. Si vale para $r$, los pares de $j$
+fuera de $G_r$ son $(j,x_j+1),(j,x_j+2),\dots$, y por concavidad el de mayor
+valor es $(j,x_j+1)$. El voraz toma el máximo de estos sobre $j$, que es el
+mayor valor de $M\setminus G_r$. Ese par vale a lo sumo lo que cualquier par de
+$G_r$ (hipótesis de inducción) y al menos lo que cualquier par que queda fuera;
+luego la propiedad vale para $G_{r+1}$.
+
+Sea $g$ el número de pasos del voraz; todos sus pares tienen valor positivo.
+Sea $x$ factible y $P=P(x)$, con $|P|\le B$. Si $g=B$, $G_B$ reúne $B$ pares de
+valor máximo, y la suma de los $|P|\le B$ pares de $P$ no supera la de los
+$|P|$ mayores de $M$, que a su vez no supera la de $G_B$ porque sus valores son
+positivos. Si el voraz paró antes, todo par fuera de $G_g$ tiene valor
+$\le0$, así que la suma de $P$ es a lo sumo la de sus pares positivos, todos
+en $G_g$. En ambos casos $\sum_jh_j(x_j)\le\sum_{(j,l)\in G_g}\Delta_j(l)$, que
+es el valor del voraz.
+\end{proof}
+
+\begin{teorema}[Optimalidad del voraz en el modelo aditivo]\label{teo:aditivo}
+En el modelo aditivo, el voraz de la Parte~1 que implementa \texttt{grafo.py}
+devuelve un reparto óptimo.
+\end{teorema}
+
+\begin{proof}
+Como el grafo es no dirigido, $j\in N(i)$ si y solo si $i\in N(j)$, y los pares
+$(i,j)$ con $j\in N(i)$ son las aristas recorridas en ambos sentidos. Cambiando
+el orden de la suma,
+\[
+  U(x)=\sum_iv_i(x_i)+\gamma\sum_i\sum_{j\in N(i)}w_{ij}x_j
+  =\sum_jv_j(x_j)+\gamma\sum_jx_j\sum_{i\in N(j)}w_{ij}
+  =\sum_jh_j(x_j),
+\]
+con $h_j(x)=v_j(x)+\gamma\,d_j\,x$ y $d_j=\sum_{i\in N(j)}w_{ij}\ge0$. Cada
+$h_j$ cumple $h_j(0)=0$ y $\Delta h_j(l)=\Delta v_j(l)+\gamma d_j$, que es no
+creciente en $l$ porque $v_j$ es cóncava; luego $h_j$ es cóncava en sentido
+discreto y el problema cumple las hipótesis del Lema~\ref{lem:voraz-separable}.
+
+Falta ver que el voraz implementado es el del lema. Al sumar una unidad a $x_j$
+cambian solo $U_j$, en $\Delta v_j(x_j+1)$, y cada $U_i$ con $i\in N(j)$, en
+$\gamma w_{ij}$. La ganancia que calcula el código es entonces
+$\Delta v_j(x_j+1)+\gamma d_j=\Delta h_j(x_j+1)$. El desempate no afecta la
+prueba del lema. Por el lema, el voraz es óptimo.
+\end{proof}
+
+Como $\Delta h_j\ge\gamma d_j\ge0$, en el modelo aditivo el voraz gasta las $B$
+unidades salvo que todas las ganancias sean nulas. El control
+\path{data/control/v3_aditivo.json} usa los datos del control de la guía con
+el modelo aditivo: el voraz da $(1,1)$ con $U=13$, igual al óptimo exacto
+(\path{data/results/v3_aditivo_v3.json}). La prueba
+\path{test_aditivo_voraz_es_optimo} lo comprueba contra el exacto en $40$
+instancias aleatorias con $N=4$ y $B=6$.
+
+\subsection{Modelo de competencia: contraejemplo y heurística}
+
+\paragraph{Control de la guía.} Dos nodos unidos con $w_{AB}=1$, $\gamma=1$,
+$B=2$, $v_A=(0,6,7)$ y $v_B=(0,5,9)$
+(\path{data/control/v3_competencia.json};
+traza en \path{data/trace/v3_competencia_v3_2026-12-07-00-27-10.txt}).
+Ninguna decisión del control tiene empate (6 frente a 5, 1 frente a $-6$, y 7
+frente a 9 al concentrar), así que el resultado no depende de la regla de
+desempate; lo comprobamos también invirtiendo el orden de los nodos en el JSON.
+\begin{itemize}[leftmargin=*]
+  \item Voraz. Unidad~1: ganancias A $+6$ y B $+5$; elige A. Unidad~2: A $+1$
+  (pasa a $(2,0)$, $U=7$) y B $-6$ (en $(1,1)$ cada nodo queda con
+  $\max\{0,1-1\}=0$); elige A. Resultado $(2,0)$ con $U=7$.
+  \item Concentrar: $(2,0)$ vale $7$ y $(0,2)$ vale $9$; elige $(0,2)$.
+  \item Búsqueda local desde $(0,2)$: quitar una unidad da $5$ y moverla da
+  $(1,1)$ con $0$; ninguna mejora. La heurística devuelve $(0,2)$ con $U=9$,
+  igual al óptimo exacto.
+\end{itemize}
+Concentrar es necesario: desde $(2,0)$ los movimientos de una unidad llevan a
+$(1,1)$ con $0$ o a $(1,0)$ con $6$, así que la búsqueda local sola se quedaría
+en $7$.
+
+\begin{proposicion}[El voraz no tiene garantía constante]\label{prop:competencia-voraz}
+En el modelo de competencia, para todo $B\ge2$ existe una instancia en la que
+el voraz obtiene $1{,}1$ y el óptimo vale $B$.
+\end{proposicion}
+
+\begin{proof}
+Dos nodos unidos con $w_{AB}=1$, $\gamma=1$, $v_A(x)=1{,}1$ para $x\ge1$
+(cóncava: incrementos $1{,}1,0,0,\dots$) y $v_B(x)=x$. En la unidad~1 el voraz
+elige A ($1{,}1>1$). En la unidad~2, A no gana nada y B lleva a $(1,1)$, donde
+ambos nodos valen $0$: ganancia $-1{,}1$. Ninguna ganancia es positiva y el
+voraz se detiene con $U=1{,}1$. En cambio $(0,B)$ vale
+$v_B(B)=B$. La razón $1{,}1/B$ tiende a $0$.
+\end{proof}
+
+Se comprobó con \texttt{grafo.py} para $B=2,4,8$: el voraz da $1{,}1$ y la
+heurística y el exacto dan $B$ (corrida fuera de \path{data/}). La causa es
+que la utilidad de competencia no es cóncava (Ejemplo~\ref{ej:competencia}):
+la primera unidad de un vecino anula la de su par, y el voraz, que solo mira
+una unidad, no ve que dos unidades seguidas en el mismo nodo valen más.
+
+Para la heurística no se demuestra ninguna garantía. Siempre obtiene al menos
+lo del voraz, porque parte del mejor entre voraz y concentrar y la búsqueda
+local solo acepta mejoras. En las $40$ instancias aleatorias de
+\path{test_competencia_heuristica_factible_y_no_peor} ($N=4$, $B=6$)
+alcanzó el óptimo en $32$, con razón mínima $0{,}748$; el voraz lo alcanzó en
+$25$, con razón mínima $0{,}607$ (conteo hecho con las mismas instancias, fuera
+de \path{data/}).
+
+\subsection{Deducción de $T(n)$}
+
+Sea $\deg(j)=|N(j)|$, $\Delta=\max_j\deg(j)$ y $\sum_j\deg(j)=2|E|$. Evaluar
+$U_l$ con $x_l$ y $s_l$ dados cuesta $O(1)$ (un logaritmo o una interpolación).
+La ganancia de un cambio en un conjunto $D$ de nodos solo recalcula $D$ y sus
+vecinos: para cada nodo afectado $l$ calcula la nueva carga sumando
+$|D|$ términos y evalúa $U_l$ dos veces. Su costo es
+$O\bigl(|D|\cdot(|D|+\sum_{i\in D}\deg(i))\bigr)$; para $|D|\le2$, $O(1+\deg)$.
+
+\begin{table}[htbp]
+\centering
+\small
+\begin{tabularx}{\textwidth}{@{}Xll@{}}
+\toprule
+Paso & Operaciones por ejecución & Ejecuciones \\
+\midrule
+\multicolumn{3}{@{}l}{\emph{Voraz}} \\
+Ganancia de sumar una unidad a $j$ & $O(1+\deg(j))$ & $N$ por unidad \\
+Elegir el máximo & $O(N)$ & $\le B$ \\
+Aplicar: $x_j\gets x_j+1$ y $s_l\gets s_l+w_{jl}$ para $l\in N(j)$ & $O(1+\deg(j))$ & $\le B$ \\
+\midrule
+\multicolumn{3}{@{}l}{\emph{Concentrar}} \\
+$U(0)$: carga y $N$ utilidades & $O(N+|E|)$ & $1$ \\
+Ganancia de $x=B\,e_i$ & $O(1+\deg(i))$ & $N$ \\
+\midrule
+\multicolumn{3}{@{}l}{\emph{Búsqueda local}, con soporte $\mathrm{sop}=\{i:x_i>0\}$} \\
+Carga inicial & $O(N+|E|)$ & $1$ \\
+Agregar una unidad a $j$ & $O(1+\deg(j))$ & $N$ por iteración \\
+Mover una unidad de $i$ a $j$ & $O(1+\Delta)$ & $N\cdot|\mathrm{sop}|$ por iteración \\
+Quitar una unidad de $i$ & $O(1+\deg(i))$ & $|\mathrm{sop}|$ por iteración \\
+\bottomrule
+\end{tabularx}
+\caption{Conteo de operaciones de la Variante~3.}
+\label{tab:tn-v3}
+\end{table}
+
+\emph{Voraz.} Por unidad, $\sum_j O(1+\deg(j))+O(N)=O(N+2|E|)$; con a lo sumo
+$B$ unidades,
+\[
+  T_{\mathrm{voraz}}(n)=O\bigl(B\,(N+|E|)\bigr)=O(B\,n).
+\]
+Sin la carga incremental, cada ganancia recalcularía $U$ completa en
+$O(N+|E|)$ y el voraz costaría $O\bigl(B\,N\,(N+|E|)\bigr)$.
+
+\emph{Concentrar.} $O(N+|E|)+\sum_iO(1+\deg(i))=O(N+|E|)$.
+
+\emph{Heurística.} Además del voraz, concentrar y dos evaluaciones de $U$
+($O(N+|E|)$ cada una), cada iteración de la búsqueda local cuesta
+$O\bigl(N+|E|+N\,|\mathrm{sop}|\,(1+\Delta)\bigr)=O\bigl(N\,|\mathrm{sop}|\,(1+\Delta)\bigr)$,
+porque $2|E|\le N\Delta$. Con $I\le B$ iteraciones (más la que comprueba que no
+hay mejora) y $|\mathrm{sop}|\le\min\{N,B\}$,
+\[
+  T_{\mathrm{heur}}(n)=O\bigl(B\,(N+|E|)+(I+1)\,N\,|\mathrm{sop}|\,(1+\Delta)\bigr)
+  \subseteq O\bigl(B\,(N+|E|)+B\,N\min\{N,B\}\,(1+\Delta)\bigr).
+\]
+
+\emph{Exacto.} Hay $\binom{B+N}{N}$ vectores con $\sum_ix_i\le B$ y cada
+evaluación de $U$ cuesta $O(N+|E|)$:
+$O\bigl(\binom{B+N}{N}(N+|E|)\bigr)$. Solo se ejecuta si
+$\binom{B+N}{N}\le2\cdot10^6$.
+
+\subsection{Medición}
+
+Se mide el modelo de competencia con $\gamma=0{,}2$, densidad $0{,}3$ y $B=2N$.
+Con densidad fija, $|E|$ crece como $N^2$, así que $B(N+2|E|)$ crece como
+$N^3$. Para la heurística, \texttt{medir.py} usa
+$B(N+2|E|)+(I+1)(|\mathrm{sop}|+1)\,N\,(1+\bar d)$, con el grado medio
+$\bar d=2|E|/N$ en lugar de $\Delta$.
+
+\begin{table}[htbp]
+\centering
+\small
+\begin{tabular}{@{}rrrrrrrrr@{}}
+\toprule
+& & & \multicolumn{3}{c}{Voraz} & \multicolumn{3}{c}{Heurística} \\
+\cmidrule(lr){4-6}\cmidrule(l){7-9}
+$N$ & $|E|$ & $I$ & t (ms) & $T(n)$ & t$/T(n)$ (s) & t (ms) & $T(n)$ & t$/T(n)$ (s) \\
+\midrule
+15  & 20    & 0 & $1{,}83$     & $1\,650$      & $1{,}11\times10^{-6}$ & $3{,}37$      & $2\,310$      & $1{,}46\times10^{-6}$ \\
+30  & 107   & 0 & $15{,}1$     & $14\,640$     & $1{,}03\times10^{-6}$ & $25{,}4$      & $18\,544$     & $1{,}37\times10^{-6}$ \\
+60  & 535   & 1 & $128{,}9$    & $135\,600$    & $9{,}51\times10^{-7}$ & $217{,}8$     & $174\,020$    & $1{,}25\times10^{-6}$ \\
+120 & 2219  & 0 & $1\,042{,}7$ & $1\,093\,920$ & $9{,}53\times10^{-7}$ & $1\,311{,}6$  & $1\,189\,638$ & $1{,}10\times10^{-6}$ \\
+240 & 8739  & 1 & $8\,493{,}6$ & $8\,504\,640$ & $9{,}99\times10^{-7}$ & $10\,877{,}7$ & $9\,284\,232$ & $1{,}17\times10^{-6}$ \\
+\bottomrule
+\end{tabular}
+\caption{Medición de la Variante~3 (\texttt{data/mediciones/v3\_voraz.csv} y
+\texttt{v3\_heuristica.csv}); $I$ es el número de iteraciones de la búsqueda
+local que mejoraron.}
+\label{tab:med-v3}
+\end{table}
+
+Para el voraz, $c=9{,}99\times10^{-7}$~s, pendiente medida $3{,}04$ y de $T(n)$
+$3{,}08$; el cociente se mantiene entre $9{,}5\times10^{-7}$ y
+$1{,}11\times10^{-6}$. Para la heurística, $c=1{,}25\times10^{-6}$~s, pendiente
+medida $2{,}91$ y de $T(n)$ $2{,}99$. La búsqueda local hizo $0$ o $1$
+iteraciones, así que el tiempo de la heurística está dominado por el voraz que
+ejecuta al inicio (Figura~\ref{fig:v3}).
+
+\begin{figure}[htbp]
+\centering
+\begin{minipage}{0.49\textwidth}
+\centering
+\includegraphics[width=\textwidth]{figuras/v3_voraz.png}
+\end{minipage}\hfill
+\begin{minipage}{0.49\textwidth}
+\centering
+\includegraphics[width=\textwidth]{figuras/v3_heuristica.png}
+\end{minipage}
+\caption{Variante~3: tiempo medido y $c\cdot T(n)$ en escala log-log para el
+voraz (izquierda) y la heurística (derecha).}
+\label{fig:v3}
+\end{figure}
+
+%=====================================================================
+\section{Resumen de la medición}\label{sec:medicion}
+%=====================================================================
+
+La Tabla~\ref{tab:resumen-med} reúne las pendientes de
+\path{data/mediciones/resumen.csv}. Se incluyen como referencia las dos
+piezas de la solución base, medidas con el mismo método.
+
+\begin{table}[htbp]
+\centering
+\small
+\begin{tabular}{@{}llrrr@{}}
+\toprule
+Pieza & $T(n)$ usado & $c$ (s) & pend.\ medida & pend.\ de $T(n)$ \\
+\midrule
+Base: selección & $p\,N^2$ & $1{,}31\times10^{-7}$ & $2{,}85$ & $3{,}04$ \\
+Base: reparto & $B\log_2k$ & $1{,}30\times10^{-7}$ & $1{,}09$ & $1{,}35$ \\
+Variante 1 & $(s+1)\,N^2$ & $6{,}19\times10^{-8}$ & $2{,}82$ & $2{,}98$ \\
+Variante 2 & $p\,N^2+T\,N+B\log_2k$ & $1{,}21\times10^{-7}$ & $2{,}80$ & $3{,}02$ \\
+Variante 3: voraz & $B(N+2|E|)$ & $9{,}99\times10^{-7}$ & $3{,}04$ & $3{,}08$ \\
+Variante 3: heurística & $B(N+2|E|)+L$ & $1{,}25\times10^{-6}$ & $2{,}91$ & $2{,}99$ \\
+\bottomrule
+\end{tabular}
+\caption{Constantes y pendientes entre el primer y el último tamaño; en la
+heurística, $L=(I+1)(|\mathrm{sop}|+1)\,N\,(1+\bar d)$ es el término de la
+búsqueda local.}
+\label{tab:resumen-med}
+\end{table}
+
+En las piezas cúbicas la pendiente medida queda entre $0{,}04$ y $0{,}22$ por
+debajo de la teórica. El cociente tiempo$/T(n)$ baja en los primeros tamaños y
+luego se estabiliza, lo que indica un costo fijo por llamada que
+$T(n)$ no cuenta y que pierde peso al crecer $N$.
+
+El reparto de la solución base es la excepción: pendiente medida $1{,}09$
+frente a $1{,}35$, y el cociente baja de $2{,}11\times10^{-7}$ a
+$1{,}04\times10^{-7}$ (\path{data/mediciones/base_reparto.csv}). Con
+$B=2N$ y $k=\lfloor N/3\rfloor$, la pendiente de $B\log k$ es mayor que $1$
+solo por el factor $\log k$. Cada unidad tiene un costo fijo (sacar y meter en
+el montículo, actualizar el diccionario, anotar la traza) mucho mayor que las
+$\log_2k$ comparaciones del montículo, que se hacen en código compilado. En
+este rango de $N$ el factor $\log k$ queda oculto por ese costo fijo y el
+tiempo crece casi linealmente en $B$. La medición no contradice $O(B\log k)$,
+pero tampoco permite verificar el factor logarítmico.
+
+\begin{figure}[htbp]
+\centering
+\begin{minipage}{0.49\textwidth}
+\centering
+\includegraphics[width=\textwidth]{figuras/base_seleccion.png}
+\end{minipage}\hfill
+\begin{minipage}{0.49\textwidth}
+\centering
+\includegraphics[width=\textwidth]{figuras/base_reparto.png}
+\end{minipage}
+\caption{Solución base: selección (izquierda) y reparto (derecha), tiempo
+medido y $c\cdot T(n)$ en escala log-log.}
+\label{fig:base}
+\end{figure}
 
 %=====================================================================
 \section{Lista de verificación de la rúbrica}
@@ -834,6 +1697,18 @@ $\max_\pi\mathbb{E}\bigl[\sum_t f_t(S_t)+\sum_{i\in S_t}u_i^t(x_i^t,x_{N(i)}^t)\
   desde Cobertura Máxima (Teorema~\ref{teo:nphard}).
   \item Se dejan identificadas las decisiones de modelado que afectan el
   análisis de complejidad y las cotas de aproximación.
+  \item Segunda entrega: cada variante tiene su sección con tamaño de la
+  entrada, deducción de $T(n)$ por conteo de operaciones, garantía citada o
+  contraejemplo, casos de control y medición en cinco tamaños contrastada con
+  $T(n)$ (Secciones~\ref{sec:v1}, \ref{sec:v2} y~\ref{sec:v3}).
+  \item Variante 1: cota $\tfrac12(1-1/e)$ citada y aplicada
+  (Teorema~\ref{teo:kmn}); control razón $2$ frente a individual y óptimo $10$.
+  \item Variante 2: comparación de políticas uniforme y concentrada, deducción
+  de $O\bigl(T(Nk\tau+N)+B\log k\bigr)$ y contraejemplo de dominancia
+  (Proposición~\ref{prop:politicas}).
+  \item Variante 3: optimalidad del voraz en el modelo aditivo
+  (Teorema~\ref{teo:aditivo}) y control de competencia reproducido: voraz
+  $(2,0)$ con $7$, heurística y óptimo $(0,2)$ con $9$.
 \end{itemize}
 
 \end{document}

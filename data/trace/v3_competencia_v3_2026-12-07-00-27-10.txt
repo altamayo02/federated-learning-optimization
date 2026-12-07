@@ -1,6 +1,6 @@
-=== Caso: v3_competencia | modelo: competencia | gamma=1 | B=2 | N=2 | aristas=1 ===
+=== Caso: v3_competencia_v3 | modelo: competencia | gamma=1 | B=2 | N=2 | aristas=1 ===
 
--- Voraz (tiempo 0.000042 s) --
+-- Voraz (tiempo 0.000048 s) --
   unidad 1: +A ganancia=6.0000 acumulada=6.0000   [A:+6.0000 B:+5.0000]
   unidad 2: +A ganancia=1.0000 acumulada=7.0000   [A:+1.0000 B:-6.0000]
 Reparto voraz: A=2   U=7.0000
@@ -9,7 +9,7 @@ Reparto voraz: A=2   U=7.0000
   A:7.0000 B:9.0000
 Mejor: B=2   U=9.0000
 
--- Heurística (inicio: concentrar, tiempo 0.000038 s) --
+-- Heurística (inicio: concentrar, tiempo 0.000041 s) --
   la búsqueda local no encontró mejoras
 Reparto heurística: B=2   U=9.0000
 

@@ -40,14 +40,20 @@ class InstanciaGrafo:
 		self.modelo = modelo or p.get("modelo_interaccion", "competencia")
 		if self.modelo not in ("aditivo", "competencia"):
 			raise ValueError(f"modelo desconocido: {self.modelo}")
+		if self.B < 0:
+			raise ValueError("presupuesto_ruido_por_ronda_B debe ser >= 0")
 		self.ids = [n["id"] for n in datos["nodos"]]
 		self.N = len(self.ids)
+		if self.N == 0:
+			raise ValueError("la lista de nodos está vacía")
 		idx = {s: i for i, s in enumerate(self.ids)}
 		self.tabla = [n.get("utilidad") for n in datos["nodos"]]
 		self.a = [n.get("coeficiente_utilidad") for n in datos["nodos"]]
 		for i in range(self.N):
 			if self.tabla[i] is None and self.a[i] is None:
 				raise ValueError(f"{self.ids[i]}: falta utilidad o coeficiente_utilidad")
+			if self.tabla[i] is not None and len(self.tabla[i]) == 0:
+				raise ValueError(f"{self.ids[i]}: la tabla de utilidad está vacía (debe traer al menos utilidad[0])")
 		self.wmap = [{} for _ in range(self.N)]  # wmap[i][j] = w_ij (simétrico)
 		for e in datos["grafo"]:
 			i, j = idx[e["u"]], idx[e["v"]]
@@ -294,9 +300,11 @@ def main():
 	for ruta in a.entrada:
 		with open(ruta, encoding="utf-8") as fh:
 			inst = InstanciaGrafo(json.load(fh), a.modelo, a.gamma)
+		# sufijo para no sobrescribir los resultados de red.py del mismo caso
 		nombre = os.path.splitext(os.path.basename(ruta))[0]
 		if a.modelo:
 			nombre += f"_{a.modelo}"
+		nombre += "_v3"
 		r = resolver(inst, verificar_exacto=not a.sin_exacto)
 		with open(os.path.join(a.salida, "results", f"{nombre}.json"), "w", encoding="utf-8") as fh:
 			json.dump({"caso": nombre, **r}, fh, indent=2, ensure_ascii=False)

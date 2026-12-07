@@ -1,6 +1,6 @@
-=== Caso: v3_aditivo | modelo: aditivo | gamma=1 | B=2 | N=2 | aristas=1 ===
+=== Caso: v3_aditivo_v3 | modelo: aditivo | gamma=1 | B=2 | N=2 | aristas=1 ===
 
--- Voraz (tiempo 0.000030 s) --
+-- Voraz (tiempo 0.000043 s) --
   unidad 1: +A ganancia=7.0000 acumulada=7.0000   [A:+7.0000 B:+6.0000]
   unidad 2: +B ganancia=6.0000 acumulada=13.0000   [A:+2.0000 B:+6.0000]
 Reparto voraz: A=1, B=1   U=13.0000
@@ -9,7 +9,7 @@ Reparto voraz: A=1, B=1   U=13.0000
   A:9.0000 B:11.0000
 Mejor: B=2   U=11.0000
 
--- Heurística (inicio: voraz, tiempo 0.000039 s) --
+-- Heurística (inicio: voraz, tiempo 0.000043 s) --
   la búsqueda local no encontró mejoras
 Reparto heurística: A=1, B=1   U=13.0000
 

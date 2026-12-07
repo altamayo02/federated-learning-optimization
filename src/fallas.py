@@ -152,11 +152,21 @@ def main():
 	ap.add_argument("-o", "--salida", default=DATA,
 	                help="carpeta de salida; se crean results/ y trace/ dentro (por defecto data/)")
 	a = ap.parse_args()
+	if any(not 0.0 <= q <= 1.0 for q in a.q):
+		ap.error("cada q debe estar en [0, 1]")
+	if a.repeticiones < 1:
+		ap.error("--repeticiones debe ser >= 1")
+	if a.presupuesto_total is not None and a.presupuesto_total < 0:
+		ap.error("--presupuesto-total debe ser >= 0")
 	for sub in ("results", "trace"):
 		os.makedirs(os.path.join(a.salida, sub), exist_ok=True)
 	for ruta in a.entrada:
 		with open(ruta, encoding="utf-8") as fh:
 			inst = red.Instancia(json.load(fh))
+		if inst.T < 1:
+			ap.error(f"{ruta}: numero_rondas debe ser >= 1 (el plan reparte B entre T rondas)")
+		if any(c <= 0 for c in inst.c):
+			ap.error(f"{ruta}: costo_participacion debe ser > 0 en todos los nodos (la selección por razón divide por c_i)")
 		B = a.presupuesto_total if a.presupuesto_total is not None else inst.T * inst.B
 		nombre = os.path.splitext(os.path.basename(ruta))[0] + "_v2"
 		q_traza = 0.3 if 0.3 in a.q else a.q[0]

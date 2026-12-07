@@ -1,4 +1,4 @@
-import json, os, random, sys, unittest
+import json, os, random, subprocess, sys, tempfile, unittest
 RAIZ = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
 sys.path.insert(0, os.path.join(RAIZ, "src"))
 import costos, generador, red
@@ -40,6 +40,28 @@ class Aleatorias(unittest.TestCase):
                     costo += inst.c[i]
                     miss = [miss[j] * (1 - inst.w[i][j]) for j in range(inst.N)]
             self.assertEqual(costos.voraz_razon(inst, traza=False)[0], S, f"semilla {s}")
+
+
+class Entradas(unittest.TestCase):
+    def test_C_menor_que_todos_los_costos(self):
+        d = generador.generar(5, 1)
+        d["parametros"]["presupuesto_costos_participacion_por_ronda"] = 1
+        r = costos.resolver(red.Instancia(d))
+        self.assertEqual(r["resultado"]["seleccion"], [])
+        self.assertTrue(all(r["verificacion"].values()))
+        self.assertIn("Resultado (voraz por razón): (vacía)", costos.texto("x", r))
+
+    def test_costo_cero_da_error_claro(self):
+        d = generador.generar(3, 1)
+        d["nodos"][0]["costo_participacion"] = 0
+        with tempfile.TemporaryDirectory() as tmp:
+            ruta = os.path.join(tmp, "c0.json")
+            with open(ruta, "w", encoding="utf-8") as fh:
+                json.dump(d, fh)
+            p = subprocess.run([sys.executable, os.path.join(RAIZ, "src", "costos.py"), ruta, "-o", tmp],
+                               capture_output=True, text=True)
+        self.assertEqual(p.returncode, 2)
+        self.assertIn("costo_participacion debe ser > 0", p.stderr)
 
 
 if __name__ == "__main__":
