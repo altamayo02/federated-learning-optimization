@@ -1,0 +1,1771 @@
+{
+  "caso": "N15_v2",
+  "presupuesto_total": 90,
+  "semilla": 2026,
+  "tiempo_comparacion_segundos": 2.449857964995317,
+  "comparacion": [
+    {
+      "q": 0.0,
+      "repeticiones": 200,
+      "uniforme_media": 699.4772410650498,
+      "uniforme_desviacion": 0.0,
+      "uniforme_sin_gastar_media": 0,
+      "concentrada_media": 684.0414241475169,
+      "concentrada_desviacion": 0.0,
+      "concentrada_sin_gastar_media": 0,
+      "concentrada_gana_en": 0,
+      "uniforme_gana_en": 200
+    },
+    {
+      "q": 0.1,
+      "repeticiones": 200,
+      "uniforme_media": 705.5851939728072,
+      "uniforme_desviacion": 7.461479882104853,
+      "uniforme_sin_gastar_media": 0,
+      "concentrada_media": 691.7744466668711,
+      "concentrada_desviacion": 8.121104597873899,
+      "concentrada_sin_gastar_media": 0,
+      "concentrada_gana_en": 0,
+      "uniforme_gana_en": 200
+    },
+    {
+      "q": 0.2,
+      "repeticiones": 200,
+      "uniforme_media": 708.0896824741033,
+      "uniforme_desviacion": 8.156450638849249,
+      "uniforme_sin_gastar_media": 0,
+      "concentrada_media": 695.5888887554105,
+      "concentrada_desviacion": 8.005570822745254,
+      "concentrada_sin_gastar_media": 0,
+      "concentrada_gana_en": 0,
+      "uniforme_gana_en": 200
+    },
+    {
+      "q": 0.3,
+      "repeticiones": 200,
+      "uniforme_media": 706.1114404666671,
+      "uniforme_desviacion": 14.703843488963791,
+      "uniforme_sin_gastar_media": 0.145,
+      "concentrada_media": 694.8624465671825,
+      "concentrada_desviacion": 12.153543761235346,
+      "concentrada_sin_gastar_media": 0.025,
+      "concentrada_gana_en": 3,
+      "uniforme_gana_en": 197
+    },
+    {
+      "q": 0.5,
+      "repeticiones": 200,
+      "uniforme_media": 671.1919848403037,
+      "uniforme_desviacion": 46.406745320147515,
+      "uniforme_sin_gastar_media": 3.415,
+      "concentrada_media": 667.4561116110258,
+      "concentrada_desviacion": 39.816352285293675,
+      "concentrada_sin_gastar_media": 1.015,
+      "concentrada_gana_en": 56,
+      "uniforme_gana_en": 144
+    },
+    {
+      "q": 0.8,
+      "repeticiones": 200,
+      "uniforme_media": 468.7661452756451,
+      "uniforme_desviacion": 100.32092295263853,
+      "uniforme_sin_gastar_media": 28.5,
+      "concentrada_media": 479.6587101115957,
+      "concentrada_desviacion": 97.99870355739675,
+      "concentrada_sin_gastar_media": 15.21,
+      "concentrada_gana_en": 191,
+      "uniforme_gana_en": 9
+    },
+    {
+      "q": 1.0,
+      "repeticiones": 200,
+      "uniforme_media": 234.14347281034827,
+      "uniforme_desviacion": 0.0,
+      "uniforme_sin_gastar_media": 60,
+      "concentrada_media": 250.3581502562093,
+      "concentrada_desviacion": 0.0,
+      "concentrada_sin_gastar_media": 45,
+      "concentrada_gana_en": 200,
+      "uniforme_gana_en": 0
+    }
+  ],
+  "ejemplo": {
+    "q": 0.3,
+    "uniforme": {
+      "utilidad": 706.3594213901533,
+      "rondas": [
+        {
+          "ronda": 1,
+          "fallaron_antes": [],
+          "activos": 15,
+          "elegibles": 15,
+          "seleccion": [
+            "N11",
+            "N14",
+            "N09",
+            "N15",
+            "N13"
+          ],
+          "f_S": 145.57952,
+          "traza_seleccion": [
+            {
+              "paso": 1,
+              "elegido": "N11",
+              "ganancia_marginal": 103.49000000000001,
+              "costo": 4,
+              "candidatos": {
+                "N01": 74.11,
+                "N02": 75.385,
+                "N03": 77.92,
+                "N04": 74.34,
+                "N05": 82.6,
+                "N06": 72.805,
+                "N07": 88.805,
+                "N08": 72.215,
+                "N09": 95.7,
+                "N10": 73.615,
+                "N11": 103.49,
+                "N12": 75.44,
+                "N13": 40.21,
+                "N14": 82.985,
+                "N15": 44.075
+              }
+            },
+            {
+              "paso": 2,
+              "elegido": "N14",
+              "ganancia_marginal": 24.27825,
+              "costo": 3,
+              "candidatos": {
+                "N01": 19.067,
+                "N02": 19.322,
+                "N03": 19.829,
+                "N04": 19.113,
+                "N05": 20.765,
+                "N06": 18.806,
+                "N07": 22.006,
+                "N08": 18.688,
+                "N09": 23.385,
+                "N10": 18.968,
+                "N12": 21.559,
+                "N13": 16.121,
+                "N14": 24.27825,
+                "N15": 16.42125
+              }
+            },
+            {
+              "paso": 3,
+              "elegido": "N09",
+              "ganancia_marginal": 9.932737499999998,
+              "costo": 3,
+              "candidatos": {
+                "N01": 7.989637,
+                "N02": 8.104387,
+                "N03": 8.332537,
+                "N04": 8.010337,
+                "N05": 8.753737,
+                "N06": 7.872187,
+                "N07": 9.312187,
+                "N08": 7.819087,
+                "N09": 9.932737,
+                "N10": 7.945087,
+                "N12": 9.111037,
+                "N13": 6.663937,
+                "N15": 9.01575
+              }
+            },
+            {
+              "paso": 4,
+              "elegido": "N15",
+              "ganancia_marginal": 5.5306125,
+              "costo": 6,
+              "candidatos": {
+                "N01": 3.309531,
+                "N02": 3.338218,
+                "N03": 3.395256,
+                "N04": 3.314706,
+                "N05": 3.500556,
+                "N06": 3.280168,
+                "N07": 3.640168,
+                "N08": 3.266893,
+                "N10": 3.549358,
+                "N12": 3.994183,
+                "N13": 4.132513,
+                "N15": 5.530613
+              }
+            },
+            {
+              "paso": 5,
+              "elegido": "N13",
+              "ganancia_marginal": 2.34792,
+              "costo": 7,
+              "candidatos": {
+                "N01": 1.730683,
+                "N02": 1.752199,
+                "N03": 1.794977,
+                "N04": 1.734564,
+                "N05": 1.873952,
+                "N06": 1.708661,
+                "N07": 1.978661,
+                "N08": 1.698705,
+                "N10": 1.910554,
+                "N12": 2.244172,
+                "N13": 2.34792
+              }
+            }
+          ],
+          "planeado": 30,
+          "disponible": 30,
+          "gastado": 30,
+          "pasa_a_siguiente": 0,
+          "reparto": {
+            "N11": 5,
+            "N14": 7,
+            "N09": 7,
+            "N15": 6,
+            "N13": 5
+          },
+          "utilidad_reparto": 88.56395281034827,
+          "traza_reparto": [
+            {
+              "unidad": 1,
+              "nodo": "N14",
+              "ganancia_marginal": 7.000786523655447
+            },
+            {
+              "unidad": 2,
+              "nodo": "N09",
+              "ganancia_marginal": 6.8621570875434585
+            },
+            {
+              "unidad": 3,
+              "nodo": "N15",
+              "ganancia_marginal": 6.58489821531948
+            },
+            {
+              "unidad": 4,
+              "nodo": "N13",
+              "ganancia_marginal": 5.753121598647547
+            },
+            {
+              "unidad": 5,
+              "nodo": "N11",
+              "ganancia_marginal": 5.267918572255584
+            },
+            {
+              "unidad": 6,
+              "nodo": "N14",
+              "ganancia_marginal": 4.09519759189246
+            },
+            {
+              "unidad": 7,
+              "nodo": "N09",
+              "ganancia_marginal": 4.014104570270828
+            },
+            {
+              "unidad": 8,
+              "nodo": "N15",
+              "ganancia_marginal": 3.8519185270275615
+            },
+            {
+              "unidad": 9,
+              "nodo": "N13",
+              "ganancia_marginal": 3.365360397297765
+            },
+            {
+              "unidad": 10,
+              "nodo": "N11",
+              "ganancia_marginal": 3.081534821622049
+            },
+            {
+              "unidad": 11,
+              "nodo": "N14",
+              "ganancia_marginal": 2.905588931762987
+            },
+            {
+              "unidad": 12,
+              "nodo": "N09",
+              "ganancia_marginal": 2.848052517272631
+            },
+            {
+              "unidad": 13,
+              "nodo": "N15",
+              "ganancia_marginal": 2.7329796882919184
+            },
+            {
+              "unidad": 14,
+              "nodo": "N13",
+              "ganancia_marginal": 2.3877612013497815
+            },
+            {
+              "unidad": 15,
+              "nodo": "N14",
+              "ganancia_marginal": 2.2537498682735184
+            },
+            {
+              "unidad": 16,
+              "nodo": "N09",
+              "ganancia_marginal": 2.2091211580106767
+            },
+            {
+              "unidad": 17,
+              "nodo": "N11",
+              "ganancia_marginal": 2.1863837506335346
+            },
+            {
+              "unidad": 18,
+              "nodo": "N15",
+              "ganancia_marginal": 2.1198637374849927
+            },
+            {
+              "unidad": 19,
+              "nodo": "N13",
+              "ganancia_marginal": 1.8520914759079412
+            },
+            {
+              "unidad": 20,
+              "nodo": "N14",
+              "ganancia_marginal": 1.8414477236189415
+            },
+            {
+              "unidad": 21,
+              "nodo": "N09",
+              "ganancia_marginal": 1.804983412260151
+            },
+            {
+              "unidad": 22,
+              "nodo": "N15",
+              "ganancia_marginal": 1.7320547895425689
+            },
+            {
+              "unidad": 23,
+              "nodo": "N11",
+              "ganancia_marginal": 1.6958909899879941
+            },
+            {
+              "unidad": 24,
+              "nodo": "N14",
+              "ganancia_marginal": 1.5569218662553088
+            },
+            {
+              "unidad": 25,
+              "nodo": "N09",
+              "ganancia_marginal": 1.5260917302898573
+            },
+            {
+              "unidad": 26,
+              "nodo": "N13",
+              "ganancia_marginal": 1.5132689213898234
+            },
+            {
+              "unidad": 27,
+              "nodo": "N15",
+              "ganancia_marginal": 1.464431458358954
+            },
+            {
+              "unidad": 28,
+              "nodo": "N11",
+              "ganancia_marginal": 1.3856438316340551
+            },
+            {
+              "unidad": 29,
+              "nodo": "N14",
+              "ganancia_marginal": 1.3486670655076785
+            },
+            {
+              "unidad": 30,
+              "nodo": "N09",
+              "ganancia_marginal": 1.321960786982774
+            }
+          ],
+          "verificacion": {
+            "S subconjunto de los activos": true,
+            "|S| <= k (5 <= 5)": true,
+            "sum c_i <= C (23 <= 24)": true,
+            "gastado <= disponible (30 <= 30)": true,
+            "x_i <= presupuesto restante del nodo": true
+          }
+        },
+        {
+          "ronda": 2,
+          "fallaron_antes": [
+            "N01",
+            "N06",
+            "N14"
+          ],
+          "activos": 12,
+          "elegibles": 12,
+          "seleccion": [
+            "N11",
+            "N09",
+            "N13",
+            "N12",
+            "N07"
+          ],
+          "f_S": 144.57975206249998,
+          "traza_seleccion": [
+            {
+              "paso": 1,
+              "elegido": "N11",
+              "ganancia_marginal": 103.49000000000001,
+              "costo": 4,
+              "candidatos": {
+                "N02": 75.385,
+                "N03": 77.92,
+                "N04": 74.34,
+                "N05": 82.6,
+                "N07": 88.805,
+                "N08": 72.215,
+                "N09": 95.7,
+                "N10": 73.615,
+                "N11": 103.49,
+                "N12": 75.44,
+                "N13": 40.21,
+                "N15": 44.075
+              }
+            },
+            {
+              "paso": 2,
+              "elegido": "N09",
+              "ganancia_marginal": 23.384999999999998,
+              "costo": 3,
+              "candidatos": {
+                "N02": 19.322,
+                "N03": 19.829,
+                "N04": 19.113,
+                "N05": 20.765,
+                "N07": 22.006,
+                "N08": 18.688,
+                "N09": 23.385,
+                "N10": 18.968,
+                "N12": 21.559,
+                "N13": 16.121,
+                "N15": 16.42125
+              }
+            },
+            {
+              "paso": 3,
+              "elegido": "N13",
+              "ganancia_marginal": 9.417625000000001,
+              "costo": 7,
+              "candidatos": {
+                "N02": 7.652525,
+                "N03": 7.779275,
+                "N04": 7.600275,
+                "N05": 8.013275,
+                "N07": 8.323525,
+                "N08": 7.494025,
+                "N10": 8.121725,
+                "N12": 9.110225,
+                "N13": 9.417625,
+                "N15": 9.239062
+              }
+            },
+            {
+              "paso": 4,
+              "elegido": "N12",
+              "ganancia_marginal": 5.9777525,
+              "costo": 5,
+              "candidatos": {
+                "N02": 4.811592,
+                "N03": 4.912992,
+                "N04": 4.769792,
+                "N05": 5.100192,
+                "N07": 5.348392,
+                "N08": 4.684792,
+                "N10": 5.186952,
+                "N12": 5.977753,
+                "N15": 5.882703
+              }
+            },
+            {
+              "paso": 5,
+              "elegido": "N07",
+              "ganancia_marginal": 2.3093745624999995,
+              "costo": 4,
+              "candidatos": {
+                "N02": 2.040975,
+                "N03": 2.091675,
+                "N05": 2.185275,
+                "N07": 2.309375,
+                "N08": 1.977575
+              }
+            }
+          ],
+          "planeado": 30,
+          "disponible": 30,
+          "gastado": 30,
+          "pasa_a_siguiente": 0,
+          "reparto": {
+            "N11": 5,
+            "N09": 6,
+            "N13": 5,
+            "N12": 8,
+            "N07": 6
+          },
+          "utilidad_reparto": 90.99933637553336,
+          "traza_reparto": [
+            {
+              "unidad": 1,
+              "nodo": "N12",
+              "ganancia_marginal": 8.179136730607356
+            },
+            {
+              "unidad": 2,
+              "nodo": "N09",
+              "ganancia_marginal": 6.8621570875434585
+            },
+            {
+              "unidad": 3,
+              "nodo": "N07",
+              "ganancia_marginal": 6.169009906983513
+            },
+            {
+              "unidad": 4,
+              "nodo": "N13",
+              "ganancia_marginal": 5.753121598647547
+            },
+            {
+              "unidad": 5,
+              "nodo": "N11",
+              "ganancia_marginal": 5.267918572255584
+            },
+            {
+              "unidad": 6,
+              "nodo": "N12",
+              "ganancia_marginal": 4.78448827567634
+            },
+            {
+              "unidad": 7,
+              "nodo": "N09",
+              "ganancia_marginal": 4.014104570270828
+            },
+            {
+              "unidad": 8,
+              "nodo": "N07",
+              "ganancia_marginal": 3.608639462162663
+            },
+            {
+              "unidad": 9,
+              "nodo": "N12",
+              "ganancia_marginal": 3.3946484549310147
+            },
+            {
+              "unidad": 10,
+              "nodo": "N13",
+              "ganancia_marginal": 3.365360397297765
+            },
+            {
+              "unidad": 11,
+              "nodo": "N11",
+              "ganancia_marginal": 3.081534821622049
+            },
+            {
+              "unidad": 12,
+              "nodo": "N09",
+              "ganancia_marginal": 2.848052517272631
+            },
+            {
+              "unidad": 13,
+              "nodo": "N12",
+              "ganancia_marginal": 2.633093905507675
+            },
+            {
+              "unidad": 14,
+              "nodo": "N07",
+              "ganancia_marginal": 2.56037044482085
+            },
+            {
+              "unidad": 15,
+              "nodo": "N13",
+              "ganancia_marginal": 2.3877612013497815
+            },
+            {
+              "unidad": 16,
+              "nodo": "N09",
+              "ganancia_marginal": 2.2091211580106767
+            },
+            {
+              "unidad": 17,
+              "nodo": "N11",
+              "ganancia_marginal": 2.1863837506335346
+            },
+            {
+              "unidad": 18,
+              "nodo": "N12",
+              "ganancia_marginal": 2.151394370168665
+            },
+            {
+              "unidad": 19,
+              "nodo": "N07",
+              "ganancia_marginal": 1.985977606696467
+            },
+            {
+              "unidad": 20,
+              "nodo": "N13",
+              "ganancia_marginal": 1.8520914759079412
+            },
+            {
+              "unidad": 21,
+              "nodo": "N12",
+              "ganancia_marginal": 1.818978021961648
+            },
+            {
+              "unidad": 22,
+              "nodo": "N09",
+              "ganancia_marginal": 1.804983412260151
+            },
+            {
+              "unidad": 23,
+              "nodo": "N11",
+              "ganancia_marginal": 1.6958909899879941
+            },
+            {
+              "unidad": 24,
+              "nodo": "N07",
+              "ganancia_marginal": 1.6226618554661962
+            },
+            {
+              "unidad": 25,
+              "nodo": "N12",
+              "ganancia_marginal": 1.5756704329693672
+            },
+            {
+              "unidad": 26,
+              "nodo": "N09",
+              "ganancia_marginal": 1.5260917302898573
+            },
+            {
+              "unidad": 27,
+              "nodo": "N13",
+              "ganancia_marginal": 1.5132689213898234
+            },
+            {
+              "unidad": 28,
+              "nodo": "N12",
+              "ganancia_marginal": 1.3898398207453249
+            },
+            {
+              "unidad": 29,
+              "nodo": "N11",
+              "ganancia_marginal": 1.3856438316340551
+            },
+            {
+              "unidad": 30,
+              "nodo": "N07",
+              "ganancia_marginal": 1.3719410504625988
+            }
+          ],
+          "verificacion": {
+            "S subconjunto de los activos": true,
+            "|S| <= k (5 <= 5)": true,
+            "sum c_i <= C (23 <= 24)": true,
+            "gastado <= disponible (30 <= 30)": true,
+            "x_i <= presupuesto restante del nodo": true
+          }
+        },
+        {
+          "ronda": 3,
+          "fallaron_antes": [
+            "N03",
+            "N10",
+            "N11",
+            "N13"
+          ],
+          "activos": 8,
+          "elegibles": 8,
+          "seleccion": [
+            "N09",
+            "N07",
+            "N12",
+            "N15",
+            "N05"
+          ],
+          "f_S": 143.19072078125,
+          "traza_seleccion": [
+            {
+              "paso": 1,
+              "elegido": "N09",
+              "ganancia_marginal": 95.7,
+              "costo": 3,
+              "candidatos": {
+                "N02": 75.385,
+                "N04": 74.34,
+                "N05": 82.6,
+                "N07": 88.805,
+                "N08": 72.215,
+                "N09": 95.7,
+                "N12": 75.44,
+                "N15": 44.075
+              }
+            },
+            {
+              "paso": 2,
+              "elegido": "N07",
+              "ganancia_marginal": 26.4015,
+              "costo": 4,
+              "candidatos": {
+                "N02": 23.0465,
+                "N04": 22.78525,
+                "N05": 24.85025,
+                "N07": 26.4015,
+                "N08": 22.254,
+                "N12": 25.454,
+                "N15": 18.36875
+              }
+            },
+            {
+              "paso": 3,
+              "elegido": "N12",
+              "ganancia_marginal": 11.496975,
+              "costo": 5,
+              "candidatos": {
+                "N02": 9.840875,
+                "N04": 9.7625,
+                "N05": 10.382,
+                "N08": 10.280375,
+                "N12": 11.496975,
+                "N15": 10.432438
+              }
+            },
+            {
+              "paso": 4,
+              "elegido": "N15",
+              "ganancia_marginal": 6.556240625,
+              "costo": 6,
+              "candidatos": {
+                "N02": 4.779397,
+                "N04": 4.74021,
+                "N05": 5.04996,
+                "N08": 4.999148,
+                "N15": 6.556241
+              }
+            },
+            {
+              "paso": 5,
+              "elegido": "N05",
+              "ganancia_marginal": 3.0360051562500003,
+              "costo": 2,
+              "candidatos": {
+                "N02": 2.833083,
+                "N04": 2.803693,
+                "N05": 3.036005,
+                "N08": 2.997896
+              }
+            }
+          ],
+          "planeado": 30,
+          "disponible": 30,
+          "gastado": 30,
+          "pasa_a_siguiente": 0,
+          "reparto": {
+            "N09": 5,
+            "N07": 6,
+            "N12": 8,
+            "N15": 6,
+            "N05": 5
+          },
+          "utilidad_reparto": 93.44613936052173,
+          "traza_reparto": [
+            {
+              "unidad": 1,
+              "nodo": "N12",
+              "ganancia_marginal": 8.179136730607356
+            },
+            {
+              "unidad": 2,
+              "nodo": "N09",
+              "ganancia_marginal": 6.8621570875434585
+            },
+            {
+              "unidad": 3,
+              "nodo": "N15",
+              "ganancia_marginal": 6.58489821531948
+            },
+            {
+              "unidad": 4,
+              "nodo": "N07",
+              "ganancia_marginal": 6.169009906983513
+            },
+            {
+              "unidad": 5,
+              "nodo": "N05",
+              "ganancia_marginal": 5.406548008367573
+            },
+            {
+              "unidad": 6,
+              "nodo": "N12",
+              "ganancia_marginal": 4.78448827567634
+            },
+            {
+              "unidad": 7,
+              "nodo": "N09",
+              "ganancia_marginal": 4.014104570270828
+            },
+            {
+              "unidad": 8,
+              "nodo": "N15",
+              "ganancia_marginal": 3.8519185270275615
+            },
+            {
+              "unidad": 9,
+              "nodo": "N07",
+              "ganancia_marginal": 3.608639462162663
+            },
+            {
+              "unidad": 10,
+              "nodo": "N12",
+              "ganancia_marginal": 3.3946484549310147
+            },
+            {
+              "unidad": 11,
+              "nodo": "N05",
+              "ganancia_marginal": 3.162627843243682
+            },
+            {
+              "unidad": 12,
+              "nodo": "N09",
+              "ganancia_marginal": 2.848052517272631
+            },
+            {
+              "unidad": 13,
+              "nodo": "N15",
+              "ganancia_marginal": 2.7329796882919184
+            },
+            {
+              "unidad": 14,
+              "nodo": "N12",
+              "ganancia_marginal": 2.633093905507675
+            },
+            {
+              "unidad": 15,
+              "nodo": "N07",
+              "ganancia_marginal": 2.56037044482085
+            },
+            {
+              "unidad": 16,
+              "nodo": "N05",
+              "ganancia_marginal": 2.243920165123891
+            },
+            {
+              "unidad": 17,
+              "nodo": "N09",
+              "ganancia_marginal": 2.2091211580106767
+            },
+            {
+              "unidad": 18,
+              "nodo": "N12",
+              "ganancia_marginal": 2.151394370168665
+            },
+            {
+              "unidad": 19,
+              "nodo": "N15",
+              "ganancia_marginal": 2.1198637374849927
+            },
+            {
+              "unidad": 20,
+              "nodo": "N07",
+              "ganancia_marginal": 1.985977606696467
+            },
+            {
+              "unidad": 21,
+              "nodo": "N12",
+              "ganancia_marginal": 1.818978021961648
+            },
+            {
+              "unidad": 22,
+              "nodo": "N09",
+              "ganancia_marginal": 1.804983412260151
+            },
+            {
+              "unidad": 23,
+              "nodo": "N05",
+              "ganancia_marginal": 1.7405197002508361
+            },
+            {
+              "unidad": 24,
+              "nodo": "N15",
+              "ganancia_marginal": 1.7320547895425689
+            },
+            {
+              "unidad": 25,
+              "nodo": "N07",
+              "ganancia_marginal": 1.6226618554661962
+            },
+            {
+              "unidad": 26,
+              "nodo": "N12",
+              "ganancia_marginal": 1.5756704329693672
+            },
+            {
+              "unidad": 27,
+              "nodo": "N15",
+              "ganancia_marginal": 1.464431458358954
+            },
+            {
+              "unidad": 28,
+              "nodo": "N05",
+              "ganancia_marginal": 1.422108142992846
+            },
+            {
+              "unidad": 29,
+              "nodo": "N12",
+              "ganancia_marginal": 1.3898398207453249
+            },
+            {
+              "unidad": 30,
+              "nodo": "N07",
+              "ganancia_marginal": 1.3719410504625988
+            }
+          ],
+          "verificacion": {
+            "S subconjunto de los activos": true,
+            "|S| <= k (5 <= 5)": true,
+            "sum c_i <= C (20 <= 24)": true,
+            "gastado <= disponible (30 <= 30)": true,
+            "x_i <= presupuesto restante del nodo": true
+          }
+        }
+      ],
+      "sin_gastar": 0
+    },
+    "concentrada": {
+      "utilidad": 695.3165007613704,
+      "rondas": [
+        {
+          "ronda": 1,
+          "fallaron_antes": [],
+          "activos": 15,
+          "elegibles": 15,
+          "seleccion": [
+            "N11",
+            "N14",
+            "N09",
+            "N15",
+            "N13"
+          ],
+          "f_S": 145.57952,
+          "traza_seleccion": [
+            {
+              "paso": 1,
+              "elegido": "N11",
+              "ganancia_marginal": 103.49000000000001,
+              "costo": 4,
+              "candidatos": {
+                "N01": 74.11,
+                "N02": 75.385,
+                "N03": 77.92,
+                "N04": 74.34,
+                "N05": 82.6,
+                "N06": 72.805,
+                "N07": 88.805,
+                "N08": 72.215,
+                "N09": 95.7,
+                "N10": 73.615,
+                "N11": 103.49,
+                "N12": 75.44,
+                "N13": 40.21,
+                "N14": 82.985,
+                "N15": 44.075
+              }
+            },
+            {
+              "paso": 2,
+              "elegido": "N14",
+              "ganancia_marginal": 24.27825,
+              "costo": 3,
+              "candidatos": {
+                "N01": 19.067,
+                "N02": 19.322,
+                "N03": 19.829,
+                "N04": 19.113,
+                "N05": 20.765,
+                "N06": 18.806,
+                "N07": 22.006,
+                "N08": 18.688,
+                "N09": 23.385,
+                "N10": 18.968,
+                "N12": 21.559,
+                "N13": 16.121,
+                "N14": 24.27825,
+                "N15": 16.42125
+              }
+            },
+            {
+              "paso": 3,
+              "elegido": "N09",
+              "ganancia_marginal": 9.932737499999998,
+              "costo": 3,
+              "candidatos": {
+                "N01": 7.989637,
+                "N02": 8.104387,
+                "N03": 8.332537,
+                "N04": 8.010337,
+                "N05": 8.753737,
+                "N06": 7.872187,
+                "N07": 9.312187,
+                "N08": 7.819087,
+                "N09": 9.932737,
+                "N10": 7.945087,
+                "N12": 9.111037,
+                "N13": 6.663937,
+                "N15": 9.01575
+              }
+            },
+            {
+              "paso": 4,
+              "elegido": "N15",
+              "ganancia_marginal": 5.5306125,
+              "costo": 6,
+              "candidatos": {
+                "N01": 3.309531,
+                "N02": 3.338218,
+                "N03": 3.395256,
+                "N04": 3.314706,
+                "N05": 3.500556,
+                "N06": 3.280168,
+                "N07": 3.640168,
+                "N08": 3.266893,
+                "N10": 3.549358,
+                "N12": 3.994183,
+                "N13": 4.132513,
+                "N15": 5.530613
+              }
+            },
+            {
+              "paso": 5,
+              "elegido": "N13",
+              "ganancia_marginal": 2.34792,
+              "costo": 7,
+              "candidatos": {
+                "N01": 1.730683,
+                "N02": 1.752199,
+                "N03": 1.794977,
+                "N04": 1.734564,
+                "N05": 1.873952,
+                "N06": 1.708661,
+                "N07": 1.978661,
+                "N08": 1.698705,
+                "N10": 1.910554,
+                "N12": 2.244172,
+                "N13": 2.34792
+              }
+            }
+          ],
+          "planeado": 45,
+          "disponible": 45,
+          "gastado": 45,
+          "pasa_a_siguiente": 0,
+          "reparto": {
+            "N11": 7,
+            "N14": 10,
+            "N09": 10,
+            "N15": 10,
+            "N13": 8
+          },
+          "utilidad_reparto": 104.77863025620931,
+          "traza_reparto": [
+            {
+              "unidad": 1,
+              "nodo": "N14",
+              "ganancia_marginal": 7.000786523655447
+            },
+            {
+              "unidad": 2,
+              "nodo": "N09",
+              "ganancia_marginal": 6.8621570875434585
+            },
+            {
+              "unidad": 3,
+              "nodo": "N15",
+              "ganancia_marginal": 6.58489821531948
+            },
+            {
+              "unidad": 4,
+              "nodo": "N13",
+              "ganancia_marginal": 5.753121598647547
+            },
+            {
+              "unidad": 5,
+              "nodo": "N11",
+              "ganancia_marginal": 5.267918572255584
+            },
+            {
+              "unidad": 6,
+              "nodo": "N14",
+              "ganancia_marginal": 4.09519759189246
+            },
+            {
+              "unidad": 7,
+              "nodo": "N09",
+              "ganancia_marginal": 4.014104570270828
+            },
+            {
+              "unidad": 8,
+              "nodo": "N15",
+              "ganancia_marginal": 3.8519185270275615
+            },
+            {
+              "unidad": 9,
+              "nodo": "N13",
+              "ganancia_marginal": 3.365360397297765
+            },
+            {
+              "unidad": 10,
+              "nodo": "N11",
+              "ganancia_marginal": 3.081534821622049
+            },
+            {
+              "unidad": 11,
+              "nodo": "N14",
+              "ganancia_marginal": 2.905588931762987
+            },
+            {
+              "unidad": 12,
+              "nodo": "N09",
+              "ganancia_marginal": 2.848052517272631
+            },
+            {
+              "unidad": 13,
+              "nodo": "N15",
+              "ganancia_marginal": 2.7329796882919184
+            },
+            {
+              "unidad": 14,
+              "nodo": "N13",
+              "ganancia_marginal": 2.3877612013497815
+            },
+            {
+              "unidad": 15,
+              "nodo": "N14",
+              "ganancia_marginal": 2.2537498682735184
+            },
+            {
+              "unidad": 16,
+              "nodo": "N09",
+              "ganancia_marginal": 2.2091211580106767
+            },
+            {
+              "unidad": 17,
+              "nodo": "N11",
+              "ganancia_marginal": 2.1863837506335346
+            },
+            {
+              "unidad": 18,
+              "nodo": "N15",
+              "ganancia_marginal": 2.1198637374849927
+            },
+            {
+              "unidad": 19,
+              "nodo": "N13",
+              "ganancia_marginal": 1.8520914759079412
+            },
+            {
+              "unidad": 20,
+              "nodo": "N14",
+              "ganancia_marginal": 1.8414477236189415
+            },
+            {
+              "unidad": 21,
+              "nodo": "N09",
+              "ganancia_marginal": 1.804983412260151
+            },
+            {
+              "unidad": 22,
+              "nodo": "N15",
+              "ganancia_marginal": 1.7320547895425689
+            },
+            {
+              "unidad": 23,
+              "nodo": "N11",
+              "ganancia_marginal": 1.6958909899879941
+            },
+            {
+              "unidad": 24,
+              "nodo": "N14",
+              "ganancia_marginal": 1.5569218662553088
+            },
+            {
+              "unidad": 25,
+              "nodo": "N09",
+              "ganancia_marginal": 1.5260917302898573
+            },
+            {
+              "unidad": 26,
+              "nodo": "N13",
+              "ganancia_marginal": 1.5132689213898234
+            },
+            {
+              "unidad": 27,
+              "nodo": "N15",
+              "ganancia_marginal": 1.464431458358954
+            },
+            {
+              "unidad": 28,
+              "nodo": "N11",
+              "ganancia_marginal": 1.3856438316340551
+            },
+            {
+              "unidad": 29,
+              "nodo": "N14",
+              "ganancia_marginal": 1.3486670655076785
+            },
+            {
+              "unidad": 30,
+              "nodo": "N09",
+              "ganancia_marginal": 1.321960786982774
+            },
+            {
+              "unidad": 31,
+              "nodo": "N13",
+              "ganancia_marginal": 1.279450642566244
+            },
+            {
+              "unidad": 32,
+              "nodo": "N15",
+              "ganancia_marginal": 1.268548229932965
+            },
+            {
+              "unidad": 33,
+              "nodo": "N14",
+              "ganancia_marginal": 1.1896086601294729
+            },
+            {
+              "unidad": 34,
+              "nodo": "N11",
+              "ganancia_marginal": 1.171545166687163
+            },
+            {
+              "unidad": 35,
+              "nodo": "N09",
+              "ganancia_marginal": 1.1660520529981964
+            },
+            {
+              "unidad": 36,
+              "nodo": "N15",
+              "ganancia_marginal": 1.118938838735643
+            },
+            {
+              "unidad": 37,
+              "nodo": "N13",
+              "ganancia_marginal": 1.1083105587835378
+            },
+            {
+              "unidad": 38,
+              "nodo": "N14",
+              "ganancia_marginal": 1.0641412081440456
+            },
+            {
+              "unidad": 39,
+              "nodo": "N09",
+              "ganancia_marginal": 1.0430691050124803
+            },
+            {
+              "unidad": 40,
+              "nodo": "N11",
+              "ganancia_marginal": 1.0148385839463718
+            },
+            {
+              "unidad": 41,
+              "nodo": "N15",
+              "ganancia_marginal": 1.0009248987493498
+            },
+            {
+              "unidad": 42,
+              "nodo": "N13",
+              "ganancia_marginal": 0.9775991959479827
+            },
+            {
+              "unidad": 43,
+              "nodo": "N14",
+              "ganancia_marginal": 0.9626328160236811
+            },
+            {
+              "unidad": 44,
+              "nodo": "N09",
+              "ganancia_marginal": 0.9435707800628163
+            },
+            {
+              "unidad": 45,
+              "nodo": "N15",
+              "ganancia_marginal": 0.9054467081410862
+            }
+          ],
+          "verificacion": {
+            "S subconjunto de los activos": true,
+            "|S| <= k (5 <= 5)": true,
+            "sum c_i <= C (23 <= 24)": true,
+            "gastado <= disponible (45 <= 45)": true,
+            "x_i <= presupuesto restante del nodo": true
+          }
+        },
+        {
+          "ronda": 2,
+          "fallaron_antes": [
+            "N01",
+            "N06",
+            "N14"
+          ],
+          "activos": 12,
+          "elegibles": 12,
+          "seleccion": [
+            "N11",
+            "N09",
+            "N13",
+            "N12",
+            "N07"
+          ],
+          "f_S": 144.57975206249998,
+          "traza_seleccion": [
+            {
+              "paso": 1,
+              "elegido": "N11",
+              "ganancia_marginal": 103.49000000000001,
+              "costo": 4,
+              "candidatos": {
+                "N02": 75.385,
+                "N03": 77.92,
+                "N04": 74.34,
+                "N05": 82.6,
+                "N07": 88.805,
+                "N08": 72.215,
+                "N09": 95.7,
+                "N10": 73.615,
+                "N11": 103.49,
+                "N12": 75.44,
+                "N13": 40.21,
+                "N15": 44.075
+              }
+            },
+            {
+              "paso": 2,
+              "elegido": "N09",
+              "ganancia_marginal": 23.384999999999998,
+              "costo": 3,
+              "candidatos": {
+                "N02": 19.322,
+                "N03": 19.829,
+                "N04": 19.113,
+                "N05": 20.765,
+                "N07": 22.006,
+                "N08": 18.688,
+                "N09": 23.385,
+                "N10": 18.968,
+                "N12": 21.559,
+                "N13": 16.121,
+                "N15": 16.42125
+              }
+            },
+            {
+              "paso": 3,
+              "elegido": "N13",
+              "ganancia_marginal": 9.417625000000001,
+              "costo": 7,
+              "candidatos": {
+                "N02": 7.652525,
+                "N03": 7.779275,
+                "N04": 7.600275,
+                "N05": 8.013275,
+                "N07": 8.323525,
+                "N08": 7.494025,
+                "N10": 8.121725,
+                "N12": 9.110225,
+                "N13": 9.417625,
+                "N15": 9.239062
+              }
+            },
+            {
+              "paso": 4,
+              "elegido": "N12",
+              "ganancia_marginal": 5.9777525,
+              "costo": 5,
+              "candidatos": {
+                "N02": 4.811592,
+                "N03": 4.912992,
+                "N04": 4.769792,
+                "N05": 5.100192,
+                "N07": 5.348392,
+                "N08": 4.684792,
+                "N10": 5.186952,
+                "N12": 5.977753,
+                "N15": 5.882703
+              }
+            },
+            {
+              "paso": 5,
+              "elegido": "N07",
+              "ganancia_marginal": 2.3093745624999995,
+              "costo": 4,
+              "candidatos": {
+                "N02": 2.040975,
+                "N03": 2.091675,
+                "N05": 2.185275,
+                "N07": 2.309375,
+                "N08": 1.977575
+              }
+            }
+          ],
+          "planeado": 30,
+          "disponible": 30,
+          "gastado": 30,
+          "pasa_a_siguiente": 0,
+          "reparto": {
+            "N11": 5,
+            "N09": 6,
+            "N13": 5,
+            "N12": 8,
+            "N07": 6
+          },
+          "utilidad_reparto": 90.99933637553336,
+          "traza_reparto": [
+            {
+              "unidad": 1,
+              "nodo": "N12",
+              "ganancia_marginal": 8.179136730607356
+            },
+            {
+              "unidad": 2,
+              "nodo": "N09",
+              "ganancia_marginal": 6.8621570875434585
+            },
+            {
+              "unidad": 3,
+              "nodo": "N07",
+              "ganancia_marginal": 6.169009906983513
+            },
+            {
+              "unidad": 4,
+              "nodo": "N13",
+              "ganancia_marginal": 5.753121598647547
+            },
+            {
+              "unidad": 5,
+              "nodo": "N11",
+              "ganancia_marginal": 5.267918572255584
+            },
+            {
+              "unidad": 6,
+              "nodo": "N12",
+              "ganancia_marginal": 4.78448827567634
+            },
+            {
+              "unidad": 7,
+              "nodo": "N09",
+              "ganancia_marginal": 4.014104570270828
+            },
+            {
+              "unidad": 8,
+              "nodo": "N07",
+              "ganancia_marginal": 3.608639462162663
+            },
+            {
+              "unidad": 9,
+              "nodo": "N12",
+              "ganancia_marginal": 3.3946484549310147
+            },
+            {
+              "unidad": 10,
+              "nodo": "N13",
+              "ganancia_marginal": 3.365360397297765
+            },
+            {
+              "unidad": 11,
+              "nodo": "N11",
+              "ganancia_marginal": 3.081534821622049
+            },
+            {
+              "unidad": 12,
+              "nodo": "N09",
+              "ganancia_marginal": 2.848052517272631
+            },
+            {
+              "unidad": 13,
+              "nodo": "N12",
+              "ganancia_marginal": 2.633093905507675
+            },
+            {
+              "unidad": 14,
+              "nodo": "N07",
+              "ganancia_marginal": 2.56037044482085
+            },
+            {
+              "unidad": 15,
+              "nodo": "N13",
+              "ganancia_marginal": 2.3877612013497815
+            },
+            {
+              "unidad": 16,
+              "nodo": "N09",
+              "ganancia_marginal": 2.2091211580106767
+            },
+            {
+              "unidad": 17,
+              "nodo": "N11",
+              "ganancia_marginal": 2.1863837506335346
+            },
+            {
+              "unidad": 18,
+              "nodo": "N12",
+              "ganancia_marginal": 2.151394370168665
+            },
+            {
+              "unidad": 19,
+              "nodo": "N07",
+              "ganancia_marginal": 1.985977606696467
+            },
+            {
+              "unidad": 20,
+              "nodo": "N13",
+              "ganancia_marginal": 1.8520914759079412
+            },
+            {
+              "unidad": 21,
+              "nodo": "N12",
+              "ganancia_marginal": 1.818978021961648
+            },
+            {
+              "unidad": 22,
+              "nodo": "N09",
+              "ganancia_marginal": 1.804983412260151
+            },
+            {
+              "unidad": 23,
+              "nodo": "N11",
+              "ganancia_marginal": 1.6958909899879941
+            },
+            {
+              "unidad": 24,
+              "nodo": "N07",
+              "ganancia_marginal": 1.6226618554661962
+            },
+            {
+              "unidad": 25,
+              "nodo": "N12",
+              "ganancia_marginal": 1.5756704329693672
+            },
+            {
+              "unidad": 26,
+              "nodo": "N09",
+              "ganancia_marginal": 1.5260917302898573
+            },
+            {
+              "unidad": 27,
+              "nodo": "N13",
+              "ganancia_marginal": 1.5132689213898234
+            },
+            {
+              "unidad": 28,
+              "nodo": "N12",
+              "ganancia_marginal": 1.3898398207453249
+            },
+            {
+              "unidad": 29,
+              "nodo": "N11",
+              "ganancia_marginal": 1.3856438316340551
+            },
+            {
+              "unidad": 30,
+              "nodo": "N07",
+              "ganancia_marginal": 1.3719410504625988
+            }
+          ],
+          "verificacion": {
+            "S subconjunto de los activos": true,
+            "|S| <= k (5 <= 5)": true,
+            "sum c_i <= C (23 <= 24)": true,
+            "gastado <= disponible (30 <= 30)": true,
+            "x_i <= presupuesto restante del nodo": true
+          }
+        },
+        {
+          "ronda": 3,
+          "fallaron_antes": [
+            "N03",
+            "N10",
+            "N11",
+            "N13"
+          ],
+          "activos": 8,
+          "elegibles": 8,
+          "seleccion": [
+            "N09",
+            "N07",
+            "N12",
+            "N15",
+            "N05"
+          ],
+          "f_S": 143.19072078125,
+          "traza_seleccion": [
+            {
+              "paso": 1,
+              "elegido": "N09",
+              "ganancia_marginal": 95.7,
+              "costo": 3,
+              "candidatos": {
+                "N02": 75.385,
+                "N04": 74.34,
+                "N05": 82.6,
+                "N07": 88.805,
+                "N08": 72.215,
+                "N09": 95.7,
+                "N12": 75.44,
+                "N15": 44.075
+              }
+            },
+            {
+              "paso": 2,
+              "elegido": "N07",
+              "ganancia_marginal": 26.4015,
+              "costo": 4,
+              "candidatos": {
+                "N02": 23.0465,
+                "N04": 22.78525,
+                "N05": 24.85025,
+                "N07": 26.4015,
+                "N08": 22.254,
+                "N12": 25.454,
+                "N15": 18.36875
+              }
+            },
+            {
+              "paso": 3,
+              "elegido": "N12",
+              "ganancia_marginal": 11.496975,
+              "costo": 5,
+              "candidatos": {
+                "N02": 9.840875,
+                "N04": 9.7625,
+                "N05": 10.382,
+                "N08": 10.280375,
+                "N12": 11.496975,
+                "N15": 10.432438
+              }
+            },
+            {
+              "paso": 4,
+              "elegido": "N15",
+              "ganancia_marginal": 6.556240625,
+              "costo": 6,
+              "candidatos": {
+                "N02": 4.779397,
+                "N04": 4.74021,
+                "N05": 5.04996,
+                "N08": 4.999148,
+                "N15": 6.556241
+              }
+            },
+            {
+              "paso": 5,
+              "elegido": "N05",
+              "ganancia_marginal": 3.0360051562500003,
+              "costo": 2,
+              "candidatos": {
+                "N02": 2.833083,
+                "N04": 2.803693,
+                "N05": 3.036005,
+                "N08": 2.997896
+              }
+            }
+          ],
+          "planeado": 15,
+          "disponible": 15,
+          "gastado": 15,
+          "pasa_a_siguiente": 0,
+          "reparto": {
+            "N09": 2,
+            "N07": 3,
+            "N12": 4,
+            "N15": 3,
+            "N05": 3
+          },
+          "utilidad_reparto": 66.1885412858778,
+          "traza_reparto": [
+            {
+              "unidad": 1,
+              "nodo": "N12",
+              "ganancia_marginal": 8.179136730607356
+            },
+            {
+              "unidad": 2,
+              "nodo": "N09",
+              "ganancia_marginal": 6.8621570875434585
+            },
+            {
+              "unidad": 3,
+              "nodo": "N15",
+              "ganancia_marginal": 6.58489821531948
+            },
+            {
+              "unidad": 4,
+              "nodo": "N07",
+              "ganancia_marginal": 6.169009906983513
+            },
+            {
+              "unidad": 5,
+              "nodo": "N05",
+              "ganancia_marginal": 5.406548008367573
+            },
+            {
+              "unidad": 6,
+              "nodo": "N12",
+              "ganancia_marginal": 4.78448827567634
+            },
+            {
+              "unidad": 7,
+              "nodo": "N09",
+              "ganancia_marginal": 4.014104570270828
+            },
+            {
+              "unidad": 8,
+              "nodo": "N15",
+              "ganancia_marginal": 3.8519185270275615
+            },
+            {
+              "unidad": 9,
+              "nodo": "N07",
+              "ganancia_marginal": 3.608639462162663
+            },
+            {
+              "unidad": 10,
+              "nodo": "N12",
+              "ganancia_marginal": 3.3946484549310147
+            },
+            {
+              "unidad": 11,
+              "nodo": "N05",
+              "ganancia_marginal": 3.162627843243682
+            },
+            {
+              "unidad": 12,
+              "nodo": "N15",
+              "ganancia_marginal": 2.7329796882919184
+            },
+            {
+              "unidad": 13,
+              "nodo": "N12",
+              "ganancia_marginal": 2.633093905507675
+            },
+            {
+              "unidad": 14,
+              "nodo": "N07",
+              "ganancia_marginal": 2.56037044482085
+            },
+            {
+              "unidad": 15,
+              "nodo": "N05",
+              "ganancia_marginal": 2.243920165123891
+            }
+          ],
+          "verificacion": {
+            "S subconjunto de los activos": true,
+            "|S| <= k (5 <= 5)": true,
+            "sum c_i <= C (20 <= 24)": true,
+            "gastado <= disponible (15 <= 15)": true,
+            "x_i <= presupuesto restante del nodo": true
+          }
+        }
+      ],
+      "sin_gastar": 0
+    }
+  }
+}

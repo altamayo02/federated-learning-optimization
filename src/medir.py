@@ -13,10 +13,12 @@ import argparse
 import csv
 import math
 import os
+import random
 import statistics
 import time
 
 import costos
+import fallas
 import generador
 import grafo
 import red
@@ -76,6 +78,18 @@ def v1_costos(N, semilla):
 	return fn, (pasos + 1) * N * N, {"C": inst.C, "pasos": pasos}
 
 
+def v2_fallas(N, semilla, q=0.2):
+	inst = red.Instancia(generador.generar(N, semilla))
+	B = inst.T * inst.B
+	act = fallas.trayectoria(N, inst.T, q, random.Random(semilla))
+	# pasos por ronda, para contar la selección como en base_seleccion
+	pasos = sum(max(len(red.seleccion_voraz(inst, a, m)[0]) for m in ("ganancia", "razon"))
+	            for a in act)
+	fn = lambda: fallas.simular(inst, B, "uniforme", act, traza=False)
+	# selección por ronda + sorteo O(N) por ronda + B unidades con montículo de tamaño k
+	return fn, pasos * N * N + inst.T * N + B * math.log2(max(2, inst.k)), {"B_total": B, "q": q, "pasos": pasos}
+
+
 def _v3(N, semilla, densidad=0.3, gamma=0.2):
 	return grafo.InstanciaGrafo(generador.generar(N, semilla, densidad, gamma=gamma, modelo="competencia"))
 
@@ -102,6 +116,7 @@ PIEZAS = {
 	"base_seleccion": (base_seleccion, "pasos·N²", [20, 40, 80, 160, 320]),
 	"base_reparto": (base_reparto, "B·log k", [20, 40, 80, 160, 320]),
 	"v1_costos": (v1_costos, "(|S|+1)·N²", [20, 40, 80, 160, 320]),
+	"v2_fallas": (v2_fallas, "T·pasos·N² + T·N + B·log k", [20, 40, 80, 160, 320]),
 	"v3_voraz": (v3_voraz, "B·(N+2|E|)", [15, 30, 60, 120, 240]),
 	"v3_heuristica": (v3_heuristica, "B·(N+2|E|) + it·|sop|·N·Δ", [15, 30, 60, 120, 240]),
 }
