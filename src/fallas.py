@@ -15,6 +15,7 @@ Políticas de gasto planeado b_t (la última ronda recibe todo lo que queda):
 Para comparar, ambas políticas usan la misma trayectoria de fallos en cada
 repetición. Costo de una simulación: O(T · (N·k·tau + N) + B log k), con tau = N
 el costo de una ganancia marginal.
+regla=1, 2 o 3 en simular aplica las reglas de la sustentación individual.
 Solo biblioteca estándar.
 """
 import argparse
@@ -53,17 +54,60 @@ def trayectoria(N, T, q, rng):
 	return activos
 
 
-def simular(inst, B, politica, activos, traza=True):
+def elegir_participantes(inst, eleg, disponible, restante, regla=0):
+	"""Con regla 1, mejora el S del voraz con intercambios mientras suba la utilidad de la ronda."""
+	S, traza = max((red.seleccion_voraz(inst, eleg, m) for m in ("ganancia", "razon")),
+	               key=lambda r: inst.f(r[0]))
+	intercambios = []
+	if regla != 1:
+		return S, traza, intercambios
+
+	def utilidad(T):
+		x, _ = red.reparto_voraz(inst, T, disponible, restante)
+		return inst.f(T) + sum(inst.utilidad_nodo(i, v) for i, v in x.items())
+
+	actual = utilidad(S)
+	while True:
+		costo = sum(inst.c[i] for i in S)
+		mejor = None
+		for sale in S:
+			for entra in eleg:
+				if entra in S or costo - inst.c[sale] + inst.c[entra] > inst.C:
+					continue
+				T = [entra if i == sale else i for i in S]
+				v = utilidad(T)
+				if v > (mejor[0] if mejor else actual) + 1e-9:
+					mejor = (v, sale, entra, T)
+		if mejor is None:
+			return S, traza, intercambios
+		intercambios.append({"sale": inst.ids[mejor[1]], "entra": inst.ids[mejor[2]],
+		                     "antes": actual, "despues": mejor[0]})
+		actual, S = mejor[0], mejor[3]
+
+
+def simular(inst, B, politica, activos, traza=True, regla=0):
 	"""Una trayectoria de fallos con una política.
 	Devuelve (utilidad, rondas, presupuesto sin gastar al terminar)."""
+	if regla == 2:
+		mejor = max((simular(inst, B, p, activos, traza) + (p,) for p in POLITICAS), key=lambda r: r[0])
+		for r in mejor[1]:
+			r["plan"] = mejor[3]
+		return mejor[:3]
+	if regla == 3:
+		nodos = sorted(set().union(*activos))
+		grupos = (set(nodos[:len(nodos) // 2]), set(nodos[len(nodos) // 2:]))
+		mejor = max((simular(inst, B // 2, politica, [[i for i in a if i in g] for a in activos], traza) + (n,)
+		             for n, g in enumerate(grupos, 1)), key=lambda r: r[0])
+		for r in mejor[1]:
+			r["grupo"] = mejor[3]
+		return mejor[:3]
 	restante = list(inst.P)
 	b = plan(politica, B, inst.T)
 	arrastre, total, rondas = 0, 0.0, []
 	for t in range(inst.T):
 		eleg = [i for i in activos[t] if restante[i] > 0]
 		disponible = b[t] + arrastre
-		S, trS = max((red.seleccion_voraz(inst, eleg, m) for m in ("ganancia", "razon")),
-		             key=lambda r: inst.f(r[0]))
+		S, trS, intercambios = elegir_participantes(inst, eleg, disponible, restante, regla)
 		x, trX = red.reparto_voraz(inst, S, disponible, restante)
 		gastado = sum(x.values())
 		arrastre = disponible - gastado
@@ -78,6 +122,7 @@ def simular(inst, B, politica, activos, traza=True):
 				"ronda": t + 1, "fallaron_antes": [inst.ids[i] for i in fallaron],
 				"activos": len(activos[t]), "elegibles": len(eleg),
 				"seleccion": [inst.ids[i] for i in S], "f_S": fS, "traza_seleccion": trS,
+				"intercambios": intercambios,
 				"planeado": b[t], "disponible": disponible, "gastado": gastado, "pasa_a_siguiente": arrastre,
 				"reparto": {inst.ids[i]: v for i, v in x.items()}, "utilidad_reparto": u,
 				"traza_reparto": trX,
